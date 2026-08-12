@@ -1,0 +1,89 @@
+/**
+ * CítameIA - estilos del FAQ en el sitio público.
+ * Colores neutrales a propósito: se adaptan a cualquier sitio, sin
+ * imponer la marca de CítameIA sobre el diseño del cliente.
+ * Usa <details>/<summary> nativo: acordeón funcional sin JavaScript.
+ */
+
+.citameia-faq-block {
+	margin: 28px 0;
+	max-width: 100%;
+}
+
+.citameia-faq-item {
+	border: 1px solid rgba(0, 0, 0, 0.1);
+	border-radius: 10px;
+	margin-bottom: 12px;
+	background: #fff;
+	overflow: hidden;
+}
+
+.citameia-faq-item + .citameia-faq-item {
+	margin-top: 12px;
+}
+
+.citameia-faq-item[open] {
+	box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+}
+
+.citameia-faq-q {
+	cursor: pointer;
+	list-style: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 18px 22px;
+	font-weight: 600;
+	font-size: 1.02em;
+	line-height: 1.4;
+	color: inherit;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.citameia-faq-q::-webkit-details-marker {
+	display: none;
+}
+
+.citameia-faq-q::marker {
+	content: '';
+}
+
+.citameia-faq-icon {
+	flex-shrink: 0;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.06);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px;
+	line-height: 1;
+	color: rgba(0, 0, 0, 0.55);
+	transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.citameia-faq-icon::before {
+	content: '+';
+}
+
+.citameia-faq-item[open] .citameia-faq-icon {
+	transform: rotate(45deg);
+	background: rgba(0, 0, 0, 0.1);
+}
+
+.citameia-faq-a {
+	padding: 0 22px 20px;
+	color: rgba(0, 0, 0, 0.65);
+	line-height: 1.65;
+	font-size: 0.97em;
+}
+
+.citameia-faq-a p:first-child {
+	margin-top: 0;
+}
+
+.citameia-faq-a p:last-child {
+	margin-bottom: 0;
+}
