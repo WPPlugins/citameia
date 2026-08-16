@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.43.0
+Stable tag: 1.44.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,8 @@ CítameIA automates the technical GEO (Generative Engine Optimization) and AEO (
 * Audit panel with a "citability score" and an actionable checklist.
 * Compatible with WooCommerce (automatic Product schema).
 * Free version included. CítameIA Pro adds AI bot monitoring with history, automatic reports (PDF, weekly email, verified-score badge), score trend history, unlimited FAQ groups, and full AI mention testing breakdown.
+
+**Note on language:** the plugin's admin interface (buttons, screens, messages) is currently in Spanish. This description is in English for reach, but Spanish is the plugin's source language for now — English translation via the WordPress.org community translation project is planned for a future release.
 
 = Why GEO/AEO matters =
 
@@ -70,6 +72,11 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.44.0 =
+* Nuevo (gratis): pestaña "Citabilidad" dentro de "Pruebas en IA" — pega el texto de una página (o cópialo de tu editor) y recibe un score sobre 3 señales calculadas al instante, sin IA: respuesta directa, estructura escaneable, y longitud adecuada según el tipo de contenido. Incluye sugerencias concretas según qué falló.
+* Nuevo (gratis): pestaña "Salud para agentes" dentro de "Pruebas en IA" — analiza tu contenido publicado (posts, páginas, y productos si usas WooCommerce) buscando imágenes sin texto alt o sin dimensiones declaradas (causa típica de un CLS alto), y confirma si tienes llms.txt. Los mismos criterios que usa Google en su categoría "Navegación con agentes" de PageSpeed Insights.
+* "Pruebas en IA" ahora tiene navegación por pestañas (Menciones, Citabilidad, Salud para agentes) en vez de ser una sola pantalla.
 
 = 1.43.0 =
 * Nuevo (gratis): cada ítem del checklist de "Presencia externa" ahora trae una guía "¿Cómo lo consigo?" desplegable, con pasos concretos — no solo un checkbox y una frase de "por qué importa". Cubre los 7 casos (Google Business Profile, reseñas, LinkedIn para negocios digitales, redes sociales, directorios, consistencia NAP, y menciones externas).

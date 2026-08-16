@@ -43,6 +43,8 @@
 }
 .citameia-tab:hover{ color:#fff; }
 .citameia-tab.active{ color:#fff;border-bottom-color:var(--amber); }
+.citameia-tabs-sub{ margin:4px 0 20px;border-bottom:1px solid rgba(255,255,255,0.08); }
+.citameia-tabs-sub .citameia-tab{ padding:8px 14px;font-size:12px; }
 
 .citameia-page-intro{
 	color:var(--body-text);font-size:14px;line-height:1.6;margin:0 0 20px;
