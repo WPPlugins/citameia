@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.44.0
+ * Version: 1.45.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.44.0' );
+define( 'CITAMEIA_VERSION', '1.45.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -476,6 +476,12 @@ function geo_radar_activate() {
     }
     geo_radar_register_rewrite();
     flush_rewrite_rules();
+    // Fecha de activación, solo la primera vez — la usa el aviso de
+    // reseña de más abajo para saber cuándo ya lleva suficiente tiempo
+    // usando el plugin como para tener una opinión real que dar.
+    if ( false === get_option( 'citameia_activado_en' ) ) {
+        add_option( 'citameia_activado_en', current_time( 'mysql' ) );
+    }
     // Solo en instalaciones nuevas mandamos al asistente de bienvenida, no en cada reactivación.
     // NOTA: este redirect ahora lo maneja Freemius (ver 'first-path' en la
     // configuración de fs_dynamic_init(), arriba del archivo), que manda a la
@@ -488,6 +494,88 @@ function geo_radar_activate() {
 }
 
 register_activation_hook( __FILE__, 'geo_radar_activate' );
+/**
+ * =========================================================
+ * AVISO PIDIENDO RESEÑA
+ * =========================================================
+ * Aparece solo en las pantallas del propio plugin (no en todo
+ * wp-admin), y solo después de 14 días de uso real — no tiene caso
+ * pedir opinión el mismo día que alguien instala. Dos caminos: "Sí,
+ * la dejo" manda directo a la página de reseñas de WordPress.org en
+ * una pestaña nueva; "Ahora no" lo oculta para siempre (no vuelve a
+ * insistir — un solo rechazo es suficiente, seguir preguntando
+ * después de un "no" es justo el tipo de fricción que este mismo
+ * aviso busca evitarle al usuario).
+ */
+function citameia_debe_mostrar_aviso_resena() {
+    if ( get_option( 'citameia_resena_aviso_ocultado' ) ) {
+        return false;
+    }
+    $activado_en = get_option( 'citameia_activado_en' );
+    if ( !$activado_en ) {
+        return false;
+        // Instalaciones de antes de este cambio no tienen esta fecha — no le insistimos a nadie retroactivo.
+    }
+    $dias_activo = (time() - strtotime( $activado_en )) / DAY_IN_SECONDS;
+    return $dias_activo >= 14;
+}
+
+add_action( 'admin_notices', 'citameia_render_aviso_resena' );
+function citameia_render_aviso_resena() {
+    if ( !current_user_can( 'manage_options' ) ) {
+        return;
+    }
+    $pantalla = get_current_screen();
+    // Solo en las pantallas del propio plugin — nada de aparecer en el
+    // Escritorio general ni en pantallas de otros plugins.
+    if ( !$pantalla || false === strpos( $pantalla->id, 'citameia' ) ) {
+        return;
+    }
+    if ( !citameia_debe_mostrar_aviso_resena() ) {
+        return;
+    }
+    $url_resena = 'https://wordpress.org/support/plugin/citameia/reviews/#new-post';
+    $url_ocultar = wp_nonce_url( admin_url( 'admin-post.php?action=citameia_ocultar_aviso_resena' ), 'citameia_ocultar_aviso_resena' );
+    ?>
+	<div class="notice notice-info is-dismissible" style="padding:14px 16px;">
+		<p style="font-size:14px;margin:0 0 10px;">
+			<strong><?php 
+    esc_html_e( '¿Te está gustando CítameIA?', 'citameia' );
+    ?></strong>
+			<?php 
+    esc_html_e( 'Tu reseña nos ayudaría muchísimo.', 'citameia' );
+    ?>
+		</p>
+		<p style="margin:0;">
+			<a href="<?php 
+    echo esc_url( $url_resena );
+    ?>" target="_blank" rel="noopener" class="button button-primary">
+				<?php 
+    esc_html_e( '¡Sí, la dejo!', 'citameia' );
+    ?>
+			</a>
+			<a href="<?php 
+    echo esc_url( $url_ocultar );
+    ?>" class="button" style="margin-left:8px;">
+				<?php 
+    esc_html_e( 'Ahora no', 'citameia' );
+    ?>
+			</a>
+		</p>
+	</div>
+	<?php 
+}
+
+add_action( 'admin_post_citameia_ocultar_aviso_resena', 'citameia_manejar_ocultar_aviso_resena' );
+function citameia_manejar_ocultar_aviso_resena() {
+    if ( !current_user_can( 'manage_options' ) || !isset( $_GET['_wpnonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'citameia_ocultar_aviso_resena' ) ) {
+        wp_die( esc_html__( 'No autorizado', 'citameia' ) );
+    }
+    update_option( 'citameia_resena_aviso_ocultado', true );
+    wp_safe_redirect( ( wp_get_referer() ? wp_get_referer() : admin_url() ) );
+    exit;
+}
+
 // El redirect a Bienvenida en la primera activación ahora lo maneja Freemius
 // (ver 'first-path' en la configuración de fs_dynamic_init(), arriba del
 // archivo) — manda a la misma pantalla, pero DESPUÉS de mostrar su pantalla
