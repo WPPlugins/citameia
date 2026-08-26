@@ -46,6 +46,42 @@
 .citameia-tabs-sub{ margin:4px 0 20px;border-bottom:1px solid rgba(255,255,255,0.08); }
 .citameia-tabs-sub .citameia-tab{ padding:8px 14px;font-size:12px; }
 
+.citameia-citabilidad-modos{ display:flex;gap:8px;margin:0 0 18px; }
+.citameia-modo-btn{
+	padding:9px 18px;border:1px solid var(--line);border-radius:6px;background:#fff;
+	font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;color:var(--body-text);
+	cursor:pointer;
+}
+.citameia-modo-btn:hover{ border-color:var(--amber); }
+.citameia-modo-btn.active{ background:var(--amber);border-color:var(--amber);color:#fff; }
+
+.citameia-tipo-cards{ margin:0 0 18px;max-width:600px; }
+.citameia-tipo-card{
+	display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);
+	border-radius:8px;padding:12px 14px;margin-bottom:8px;cursor:pointer;
+}
+.citameia-tipo-card:hover{ border-color:var(--amber); }
+.citameia-tipo-card input[type="radio"]{ margin-top:3px;flex-shrink:0; }
+.citameia-tipo-card:has(input:checked){ border-color:var(--amber);background:#FFF8EE; }
+.citameia-tipo-card-title{ display:block;font-weight:600;color:var(--ink);font-size:13px; }
+.citameia-tipo-card-desc{ display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.5; }
+
+.citameia-sugerencias-list{ display:flex;flex-direction:column;gap:10px;max-width:700px; }
+.citameia-sugerencia-card{
+	border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fff;
+}
+.citameia-sugerencia-titulo{ font-family:'Poppins',sans-serif;font-weight:600;font-size:14px;color:var(--ink); }
+.citameia-sugerencia-texto{ color:var(--body-text);font-size:13px;line-height:1.6;margin-top:6px; }
+.citameia-sugerencia-expandible > summary{
+	display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;
+}
+.citameia-sugerencia-expandible > summary::-webkit-details-marker{ display:none; }
+.citameia-sugerencia-chev{ color:var(--muted);transition:transform 0.15s ease;flex-shrink:0;margin-left:12px; }
+.citameia-sugerencia-expandible[open] .citameia-sugerencia-chev{ transform:rotate(180deg); }
+.citameia-sugerencia-expandible[open]{ border-color:var(--amber); }
+.citameia-sugerencia-como{ margin:14px 0 4px;font-size:13px;color:var(--ink); }
+.citameia-sugerencia-expandible ol{ margin:0 0 0 20px;padding:0;font-size:13px;color:var(--body-text);line-height:1.7; }
+
 .citameia-page-intro{
 	color:var(--body-text);font-size:14px;line-height:1.6;margin:0 0 20px;
 }

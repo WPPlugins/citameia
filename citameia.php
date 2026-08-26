@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.45.0
+ * Version: 1.46.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.45.0' );
+define( 'CITAMEIA_VERSION', '1.46.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -1028,14 +1028,16 @@ function citameia_kses_faq_html(  $html  ) {
 
 function citameia_ai_bot_list() {
     return array(
-        'gptbot'          => 'GPTBot (OpenAI)',
-        'oai-searchbot'   => 'OAI-SearchBot (OpenAI)',
-        'chatgpt-user'    => 'ChatGPT-User (OpenAI)',
-        'claudebot'       => 'ClaudeBot (Anthropic)',
-        'anthropic-ai'    => 'anthropic-ai (Anthropic)',
-        'perplexitybot'   => 'PerplexityBot',
-        'google-extended' => 'Google-Extended (Gemini)',
-        'ccbot'           => 'CCBot (Common Crawl)',
+        'gptbot'             => 'GPTBot (OpenAI)',
+        'oai-searchbot'      => 'OAI-SearchBot (OpenAI)',
+        'chatgpt-user'       => 'ChatGPT-User (OpenAI)',
+        'claudebot'          => 'ClaudeBot (Anthropic)',
+        'anthropic-ai'       => 'anthropic-ai (Anthropic)',
+        'perplexitybot'      => 'PerplexityBot',
+        'google-extended'    => 'Google-Extended (Gemini)',
+        'ccbot'              => 'CCBot (Common Crawl)',
+        'meta-externalagent' => 'Meta-ExternalAgent (Meta AI)',
+        'youbot'             => 'YouBot (You.com)',
     );
 }
 
@@ -1118,6 +1120,65 @@ function citameia_maybe_log_crawler_visit() {
 }
 
 /**
+ * =========================================================
+ * TRÁFICO DE REFERENCIA DESDE IA (visitas humanas)
+ * =========================================================
+ * Distinto a lo de arriba: eso son BOTS visitando (para indexar o
+ * responder en vivo). Esto es gente REAL que llegó porque ChatGPT,
+ * Perplexity, Gemini o Claude le dieron tu link y le dio clic — una
+ * señal de negocio mucho más directa que "un bot pasó por aquí".
+ *
+ * Importante: esto NO puede medir todo. Varias plataformas (sobre
+ * todo la app de ChatGPT, y Claude en general) no siempre mandan el
+ * dato de referencia por privacidad — así que el número siempre va a
+ * ser un estimado, nunca el total real. Y Google AI Overviews es
+ * imposible de distinguir de una búsqueda normal de Google (el link
+ * se ve idéntico), así que ni lo intentamos — preferimos no medir
+ * algo a fingir que lo medimos bien.
+ */
+function citameia_ai_referral_platforms() {
+    return array(
+        'perplexity.ai'         => 'Perplexity',
+        'chatgpt.com'           => 'ChatGPT',
+        'chat.openai.com'       => 'ChatGPT',
+        'gemini.google.com'     => 'Gemini',
+        'claude.ai'             => 'Claude',
+        'copilot.microsoft.com' => 'Copilot',
+        'you.com'               => 'You.com',
+        'deepseek.com'          => 'DeepSeek',
+        'grok.com'              => 'Grok',
+        'meta.ai'               => 'Meta AI',
+    );
+}
+
+function citameia_ai_referral_log_table() {
+    global $wpdb;
+    return $wpdb->prefix . 'citameia_ai_referral_log';
+}
+
+function citameia_maybe_create_ai_referral_table() {
+    if ( '1' === get_option( 'citameia_ai_referral_table_v1' ) ) {
+        return;
+    }
+    global $wpdb;
+    $table = citameia_ai_referral_log_table();
+    $charset_collate = $wpdb->get_charset_collate();
+    $sql = "CREATE TABLE {$table} (\n\t\tid BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n\t\tplatform VARCHAR(50) NOT NULL,\n\t\turl VARCHAR(500) NOT NULL,\n\t\tvisited_at DATETIME NOT NULL,\n\t\tPRIMARY KEY (id),\n\t\tKEY platform (platform),\n\t\tKEY visited_at (visited_at)\n\t) {$charset_collate};";
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+    dbDelta( $sql );
+    update_option( 'citameia_ai_referral_table_v1', '1' );
+}
+
+add_action( 'admin_init', 'citameia_maybe_create_ai_referral_table' );
+register_activation_hook( __FILE__, 'citameia_maybe_create_ai_referral_table' );
+add_action( 'template_redirect', 'citameia_maybe_log_ai_referral_visit' );
+function citameia_maybe_log_ai_referral_visit() {
+    if ( is_admin() ) {
+        return;
+    }
+}
+
+/**
  * Limpieza diaria: borra registros de más de 30 días, para que la
  * tabla no crezca indefinidamente en sitios con mucho tráfico de bots.
  */
@@ -1131,6 +1192,20 @@ function citameia_do_prune_crawler_log() {
 
 if ( !wp_next_scheduled( 'citameia_prune_crawler_log' ) ) {
     wp_schedule_event( time(), 'daily', 'citameia_prune_crawler_log' );
+}
+/**
+ * Misma limpieza, para la tabla de tráfico de referencia desde IA.
+ */
+add_action( 'citameia_prune_ai_referral_log', 'citameia_do_prune_ai_referral_log' );
+function citameia_do_prune_ai_referral_log() {
+    global $wpdb;
+    $table = citameia_ai_referral_log_table();
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table siempre viene de citameia_ai_referral_log_table() (nombre fijo, sin input de usuario); limpieza periódica (cron) de una tabla propia del plugin. El caché no aplica a un DELETE de mantenimiento que no se lee después.
+    $wpdb->query( "DELETE FROM {$table} WHERE visited_at < DATE_SUB(NOW(), INTERVAL 30 DAY)" );
+}
+
+if ( !wp_next_scheduled( 'citameia_prune_ai_referral_log' ) ) {
+    wp_schedule_event( time(), 'daily', 'citameia_prune_ai_referral_log' );
 }
 /**
  * WordPress no trae un intervalo "semanal" por defecto, solo horario,
@@ -1186,14 +1261,6 @@ function citameia_remitente_nombre() {
     return 'CítameIA';
 }
 
-/**
- * Reporte imprimible del Panel. En vez de agregar una librería de PDF
- * al plugin (pesaría mucho más el paquete), armamos una página lista
- * para imprimir; el propio "Guardar como PDF" del navegador hace el
- * resto. Es una página independiente, sin el menú ni las pestañas del
- * admin, pensada para entregarse o imprimirse tal cual.
- */
-add_action( 'admin_post_citameia_view_report', 'citameia_handle_view_report' );
 /**
  * Guarda el correo al que deben llegar los reportes automáticos. Si se
  * deja vacío, se vuelve a usar el correo de administrador del sitio
@@ -1274,7 +1341,12 @@ function citameia_render_crawlers_page() {
     if ( !citameia_is_pro() ) {
         ?>
 			<?php 
-        citameia_render_pro_lock( __( 'Monitoreo de bots de IA', 'citameia' ), array(__( 'Ve qué bots de IA visitan tu sitio de verdad, no solo si tienen permiso', 'citameia' ), __( 'Historial de actividad reciente, con filtro de escaneos de vulnerabilidad', 'citameia' ), __( 'Resumen de los últimos 30 días por motor de IA', 'citameia' )) );
+        citameia_render_pro_lock( __( 'Monitoreo de bots de IA', 'citameia' ), array(
+            __( 'Ve qué bots de IA visitan tu sitio de verdad, no solo si tienen permiso', 'citameia' ),
+            __( 'Historial de actividad reciente, con filtro de escaneos de vulnerabilidad', 'citameia' ),
+            __( 'Resumen de los últimos 30 días por motor de IA', 'citameia' ),
+            __( 'Visitas humanas reales referidas desde ChatGPT, Perplexity, Gemini, Claude, Copilot y más', 'citameia' )
+        ) );
         ?>
 		<?php 
     }
@@ -5497,24 +5569,57 @@ function citameia_citabilidad_analizar(  $texto_original, $tipo  ) {
     $score_general = (int) round( ($directa + $estructura['score'] + $longitud['score']) / 3 );
     $sugerencias = array();
     if ( $directa < 60 ) {
-        $sugerencias[] = __( 'Tu primer párrafo tiene rodeos antes de responder algo concreto. Mueve la respuesta directa (una definición, un número, un sí/no) a las primeras dos líneas.', 'citameia' );
+        $sugerencias[] = array(
+            'titulo' => __( 'Responde directo, sin rodeos', 'citameia' ),
+            'texto'  => __( 'Tu primer párrafo tiene rodeos antes de responder algo concreto. Un motor de IA que resume tu página tiende a citar las primeras líneas — si empiezan con contexto o introducción en vez de la respuesta, es más fácil que te salte y cite a otra fuente que sí responde directo.', 'citameia' ),
+            'pasos'  => array(__( 'Escribe la respuesta directa (una definición, un número, un sí/no) en la primera o segunda línea.', 'citameia' ), __( 'Mueve el contexto, la historia o la justificación a los párrafos siguientes.', 'citameia' ), __( 'Si es una guía paso a paso, adelanta el resultado final antes de explicar cómo se llega a él.', 'citameia' )),
+        );
     }
     if ( $estructura['num_headers'] < 2 && str_word_count( $texto_plano ) > 300 ) {
-        $sugerencias[] = __( 'Agrega más subtítulos — con un texto de este largo, ayuda tener al menos uno cada 300 palabras.', 'citameia' );
+        $sugerencias[] = array(
+            'titulo' => __( 'Agrega más subtítulos', 'citameia' ),
+            'texto'  => __( 'Con un texto de este largo, un motor de IA escanea mejor el contenido si está dividido en bloques temáticos claros, en vez de un solo bloque continuo de texto.', 'citameia' ),
+            'pasos'  => array(__( 'Divide el texto en bloques según de qué trata cada parte.', 'citameia' ), __( 'Ponle un subtítulo (H2 o H3) a cada bloque — como regla general, uno cada 300 palabras aproximadamente.', 'citameia' ), __( 'Que cada subtítulo resuma el bloque en pocas palabras, no una frase genérica como "Más información".', 'citameia' )),
+        );
     }
     if ( 0 === $estructura['headers_pregunta'] && $estructura['num_headers'] > 0 ) {
-        $sugerencias[] = __( 'Ninguno de tus subtítulos está en forma de pregunta. Cambiar al menos uno o dos a formato pregunta ("¿Cómo...?", "¿Qué es...?") ayuda a que una IA lo reconozca como respuesta a esa pregunta.', 'citameia' );
+        $sugerencias[] = array(
+            'titulo' => __( 'Convierte subtítulos en preguntas', 'citameia' ),
+            'texto'  => __( 'Ninguno de tus subtítulos está en forma de pregunta. Un motor de IA que responde a una pregunta del usuario reconoce más fácil un subtítulo que ya está formulado como esa misma pregunta.', 'citameia' ),
+            'pasos'  => array(
+                /* translators: %1$s: ejemplo de subtítulo genérico, %2$s: el mismo subtítulo convertido a pregunta */
+                sprintf( __( 'Por ejemplo, cambia "%1$s" por "%2$s".', 'citameia' ), __( 'Beneficios', 'citameia' ), __( '¿Cuáles son los beneficios?', 'citameia' ) ),
+                __( 'No hace falta cambiarlos todos — con uno o dos en formato pregunta ya ayuda.', 'citameia' ),
+                __( 'Usa las preguntas que de verdad hacen tus clientes, no una genérica inventada.', 'citameia' ),
+            ),
+        );
     }
     if ( !$estructura['tiene_listas'] && str_word_count( $texto_plano ) > 200 ) {
-        $sugerencias[] = __( 'No se detectaron listas. Si tienes pasos, características o ejemplos, una lista numerada o con viñetas es más fácil de escanear que un párrafo largo.', 'citameia' );
+        $sugerencias[] = array(
+            'titulo' => __( 'Usa listas para pasos o características', 'citameia' ),
+            'texto'  => __( 'No se detectaron listas. Si tu texto incluye una secuencia de pasos, una serie de características, o varios ejemplos seguidos, una lista es mucho más fácil de escanear — para una IA y para una persona — que ese mismo contenido escrito como párrafo.', 'citameia' ),
+            'pasos'  => array(__( 'Busca en tu texto frases donde enumeras cosas dentro de un párrafo ("primero... luego... después...").', 'citameia' ), __( 'Sepáralas en una lista numerada si el orden importa (pasos), o con viñetas si no importa el orden (características).', 'citameia' ), __( 'Cada punto de la lista debe poder leerse solo, sin depender de la frase anterior.', 'citameia' )),
+        );
     }
     if ( $longitud['score'] < 60 && $longitud['palabras'] < 100 ) {
-        $sugerencias[] = __( 'El texto es muy corto para el tipo de contenido que elegiste — es posible que no alcance a responder la pregunta completa.', 'citameia' );
+        $sugerencias[] = array(
+            'titulo' => __( 'Amplía el contenido', 'citameia' ),
+            'texto'  => __( 'El texto es muy corto para el tipo de contenido que elegiste — es posible que no alcance a responder la pregunta completa, y un motor de IA suele preferir una fuente que cubra el tema con más profundidad.', 'citameia' ),
+            'pasos'  => array(__( 'Agrega un ejemplo concreto o un caso real que ilustre lo que estás explicando.', 'citameia' ), __( 'Cubre las preguntas de seguimiento obvias que le quedarían a alguien después de leer esto.', 'citameia' ), __( 'Si de verdad no hay más que decir, considera si el "Tipo de contenido" elegido es el correcto — quizás es una respuesta rápida, no una guía.', 'citameia' )),
+        );
     } elseif ( $longitud['score'] < 60 ) {
-        $sugerencias[] = __( 'El texto es más largo de lo ideal para este tipo de contenido — considera dividirlo o resumir las partes menos esenciales.', 'citameia' );
+        $sugerencias[] = array(
+            'titulo' => __( 'Recorta o divide el contenido', 'citameia' ),
+            'texto'  => __( 'El texto es más largo de lo ideal para este tipo de contenido. No es necesariamente un problema — pero si mezcla varios temas en una sola página, un motor de IA puede tener más trabajo para encontrar la parte exacta que responde una pregunta específica.', 'citameia' ),
+            'pasos'  => array(__( 'Revisa si el texto responde más de una pregunta distinta — si es así, considera dividirlo en varias páginas enfocadas.', 'citameia' ), __( 'Resume o elimina las partes menos esenciales, sobre todo introducciones largas antes de llegar al punto.', 'citameia' ), __( 'Si es una página tipo FAQ con muchas preguntas juntas, cada pregunta importante podría vivir en su propia página o sección claramente delimitada.', 'citameia' )),
+        );
     }
     if ( empty( $sugerencias ) ) {
-        $sugerencias[] = __( '¡Buen trabajo! No se detectaron problemas importantes en estas 3 señales.', 'citameia' );
+        $sugerencias[] = array(
+            'titulo' => __( '¡Buen trabajo!', 'citameia' ),
+            'texto'  => __( 'No se detectaron problemas importantes en estas 3 señales.', 'citameia' ),
+            'pasos'  => array(),
+        );
     }
     return array(
         'score_general' => $score_general,
@@ -5529,26 +5634,91 @@ function citameia_citabilidad_analizar(  $texto_original, $tipo  ) {
     );
 }
 
+/**
+ * Extrae el contenido principal legible de una página HTML completa,
+ * descartando navegación, scripts, estilos y otros bloques que no son
+ * el contenido en sí. Conserva las etiquetas relevantes (h1-h6, listas,
+ * párrafos) mediante wp_kses_post() — el mismo filtro que ya se usa
+ * cuando el usuario pega HTML a mano — para que las heurísticas de
+ * estructura de citameia_citabilidad_analizar() sigan funcionando igual
+ * sin importar si el texto vino de un textarea o de una URL.
+ */
+function citameia_extraer_contenido_de_html(  $html  ) {
+    // Bloques que nunca son el contenido principal de una página.
+    $html = preg_replace( '#<(script|style|noscript|nav|header|footer|aside|form)\\b[^>]*>.*?</\\1>#is', '', $html );
+    $html = preg_replace( '/<!--.*?-->/s', '', $html );
+    if ( null === $html ) {
+        return '';
+    }
+    // Prioriza el contenedor más específico disponible.
+    if ( preg_match( '#<article\\b[^>]*>(.*?)</article>#is', $html, $coincidencia ) ) {
+        $html = $coincidencia[1];
+    } elseif ( preg_match( '#<main\\b[^>]*>(.*?)</main>#is', $html, $coincidencia ) ) {
+        $html = $coincidencia[1];
+    } elseif ( preg_match( '#<body\\b[^>]*>(.*?)</body>#is', $html, $coincidencia ) ) {
+        $html = $coincidencia[1];
+    }
+    return wp_kses_post( $html );
+}
+
 function citameia_render_mentions_tab_citabilidad() {
     $resultado = null;
     $texto_enviado = '';
     $tipo_enviado = 'guia';
+    $modo_enviado = 'texto';
+    $url_enviada = '';
+    $error_url = '';
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- se verifica dos líneas abajo, antes de usar cualquier otro campo de $_POST.
     if ( isset( $_POST['citameia_citabilidad_submit'] ) && isset( $_POST['citameia_citabilidad_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['citameia_citabilidad_nonce'] ) ), 'citameia_citabilidad_analizar' ) ) {
-        // wp_kses_post() en vez de sanitize_textarea_field(): si el usuario pega
-        // HTML (copiado de su editor), lo necesitamos para detectar <h2>/<li>/<p>
-        // de verdad en vez de caer siempre al modo heurístico de texto plano.
-        $texto_enviado = ( isset( $_POST['citameia_citabilidad_texto'] ) ? wp_kses_post( wp_unslash( $_POST['citameia_citabilidad_texto'] ) ) : '' );
+        $modo_enviado = ( isset( $_POST['citameia_citabilidad_modo'] ) ? sanitize_key( wp_unslash( $_POST['citameia_citabilidad_modo'] ) ) : 'texto' );
         $tipo_enviado = ( isset( $_POST['citameia_citabilidad_tipo'] ) ? sanitize_key( wp_unslash( $_POST['citameia_citabilidad_tipo'] ) ) : 'guia' );
-        if ( '' !== trim( wp_strip_all_tags( $texto_enviado ) ) ) {
-            // Límite de tamaño: no tiene caso analizar textos gigantes pegados por error.
+        if ( 'url' === $modo_enviado ) {
+            $url_enviada = ( isset( $_POST['citameia_citabilidad_url'] ) ? esc_url_raw( wp_unslash( $_POST['citameia_citabilidad_url'] ) ) : '' );
+            if ( '' === $url_enviada || !wp_http_validate_url( $url_enviada ) ) {
+                $error_url = __( 'Esa URL no parece válida. Revisa que empiece con http:// o https://', 'citameia' );
+            } else {
+                // wp_safe_remote_get() (no wp_remote_get()) a propósito: bloquea
+                // automáticamente IPs internas/privadas, necesario porque la URL
+                // la escribe el usuario y no queremos que el servidor la use como
+                // puerta para escanear la red interna del hosting.
+                $respuesta_http = wp_safe_remote_get( $url_enviada, array(
+                    'timeout'     => 12,
+                    'redirection' => 3,
+                    'user-agent'  => 'CitameIA/' . CITAMEIA_VERSION . ' (+https://citameia.com)',
+                ) );
+                if ( is_wp_error( $respuesta_http ) ) {
+                    /* translators: %s: mensaje de error devuelto por WordPress al intentar obtener la URL */
+                    $error_url = sprintf( __( 'No se pudo obtener esa URL: %s', 'citameia' ), $respuesta_http->get_error_message() );
+                } elseif ( 200 !== (int) wp_remote_retrieve_response_code( $respuesta_http ) ) {
+                    /* translators: %s: código de respuesta HTTP recibido, por ejemplo 404 */
+                    $error_url = sprintf( __( 'El sitio respondió con un error (código %s). Revisa que la URL sea correcta y esté accesible públicamente.', 'citameia' ), wp_remote_retrieve_response_code( $respuesta_http ) );
+                } else {
+                    $html_crudo = wp_remote_retrieve_body( $respuesta_http );
+                    if ( '' === trim( $html_crudo ) ) {
+                        $error_url = __( 'La página respondió, pero llegó vacía. Si el contenido se carga con JavaScript, mejor copia y pega el texto directamente.', 'citameia' );
+                    } else {
+                        $texto_enviado = citameia_extraer_contenido_de_html( $html_crudo );
+                        if ( '' === trim( wp_strip_all_tags( $texto_enviado ) ) ) {
+                            $error_url = __( 'No se encontró contenido de texto legible en esa URL.', 'citameia' );
+                        }
+                    }
+                }
+            }
+        } else {
+            // wp_kses_post() en vez de sanitize_textarea_field(): si el usuario pega
+            // HTML (copiado de su editor), lo necesitamos para detectar <h2>/<li>/<p>
+            // de verdad en vez de caer siempre al modo heurístico de texto plano.
+            $texto_enviado = ( isset( $_POST['citameia_citabilidad_texto'] ) ? wp_kses_post( wp_unslash( $_POST['citameia_citabilidad_texto'] ) ) : '' );
+        }
+        if ( '' === $error_url && '' !== trim( wp_strip_all_tags( $texto_enviado ) ) ) {
+            // Límite de tamaño: no tiene caso analizar textos gigantes pegados/traídos por error.
             $texto_enviado = mb_substr( $texto_enviado, 0, 20000 );
             $resultado = citameia_citabilidad_analizar( $texto_enviado, $tipo_enviado );
         }
     }
     ?>
 	<p class="citameia-page-intro"><?php 
-    esc_html_e( 'Pega el texto de una página (o cópialo tal cual desde tu editor) y revisa qué tan citable es su estructura — sin necesidad de IA, solo con patrones que sabemos que un motor de IA prefiere.', 'citameia' );
+    esc_html_e( 'Pega el texto de una página, o dale la URL, y revisa qué tan citable es su estructura — sin necesidad de IA, solo con patrones que sabemos que un motor de IA prefiere.', 'citameia' );
     ?></p>
 
 	<form method="post" class="citameia-citabilidad-form">
@@ -5556,77 +5726,150 @@ function citameia_render_mentions_tab_citabilidad() {
     wp_nonce_field( 'citameia_citabilidad_analizar', 'citameia_citabilidad_nonce' );
     ?>
 		<input type="hidden" name="citameia_citabilidad_submit" value="1">
+		<input type="hidden" name="citameia_citabilidad_modo" id="citameia_citabilidad_modo" value="<?php 
+    echo esc_attr( $modo_enviado );
+    ?>">
 
-		<p>
-			<label for="citameia_citabilidad_tipo"><strong><?php 
+		<div class="citameia-citabilidad-modos" role="tablist">
+			<button type="button" class="citameia-modo-btn<?php 
+    echo ( 'texto' === $modo_enviado ? ' active' : '' );
+    ?>" data-modo="texto"><?php 
+    esc_html_e( 'Pegar texto', 'citameia' );
+    ?></button>
+			<button type="button" class="citameia-modo-btn<?php 
+    echo ( 'url' === $modo_enviado ? ' active' : '' );
+    ?>" data-modo="url"><?php 
+    esc_html_e( 'Analizar URL', 'citameia' );
+    ?></button>
+		</div>
+
+		<div class="citameia-tipo-cards" role="radiogroup" aria-label="<?php 
+    esc_attr_e( 'Tipo de contenido', 'citameia' );
+    ?>">
+			<p style="margin:0 0 8px;"><strong><?php 
     esc_html_e( 'Tipo de contenido', 'citameia' );
-    ?></strong></label><br>
-			<select name="citameia_citabilidad_tipo" id="citameia_citabilidad_tipo">
-				<option value="respuesta" data-desc="<?php 
-    echo esc_attr__( 'Una definición corta y directa — ideal para preguntas frecuentes o fichas de producto. Rango ideal: 100-300 palabras.', 'citameia' );
-    ?>" <?php 
-    selected( $tipo_enviado, 'respuesta' );
-    ?>><?php 
+    ?></strong></p>
+
+			<label class="citameia-tipo-card">
+				<input type="radio" name="citameia_citabilidad_tipo" value="respuesta" <?php 
+    checked( $tipo_enviado, 'respuesta' );
+    ?>>
+				<span class="citameia-tipo-card-texto">
+					<span class="citameia-tipo-card-title"><?php 
     esc_html_e( 'Respuesta rápida / definición', 'citameia' );
-    ?></option>
-				<option value="guia" data-desc="<?php 
-    echo esc_attr__( 'Instrucciones paso a paso para lograr algo concreto — un how-to o tutorial. Rango ideal: 500-1500 palabras.', 'citameia' );
-    ?>" <?php 
-    selected( $tipo_enviado, 'guia' );
-    ?>><?php 
+    ?></span>
+					<span class="citameia-tipo-card-desc"><?php 
+    esc_html_e( 'Una definición corta y directa — ideal para preguntas frecuentes o fichas de producto. Rango ideal: 100-300 palabras.', 'citameia' );
+    ?></span>
+				</span>
+			</label>
+
+			<label class="citameia-tipo-card">
+				<input type="radio" name="citameia_citabilidad_tipo" value="guia" <?php 
+    checked( $tipo_enviado, 'guia' );
+    ?>>
+				<span class="citameia-tipo-card-texto">
+					<span class="citameia-tipo-card-title"><?php 
     esc_html_e( 'Guía / how-to', 'citameia' );
-    ?></option>
-				<option value="articulo" data-desc="<?php 
-    echo esc_attr__( 'Contenido más completo que explora un tema a fondo, con contexto y varios ángulos. Rango ideal: 1000-2500 palabras.', 'citameia' );
-    ?>" <?php 
-    selected( $tipo_enviado, 'articulo' );
-    ?>><?php 
+    ?></span>
+					<span class="citameia-tipo-card-desc"><?php 
+    esc_html_e( 'Instrucciones paso a paso para lograr algo concreto — un how-to o tutorial. Rango ideal: 500-1500 palabras.', 'citameia' );
+    ?></span>
+				</span>
+			</label>
+
+			<label class="citameia-tipo-card">
+				<input type="radio" name="citameia_citabilidad_tipo" value="articulo" <?php 
+    checked( $tipo_enviado, 'articulo' );
+    ?>>
+				<span class="citameia-tipo-card-texto">
+					<span class="citameia-tipo-card-title"><?php 
     esc_html_e( 'Artículo de fondo', 'citameia' );
-    ?></option>
-			</select>
-			<p class="description" id="citameia_citabilidad_tipo_desc"></p>
-		</p>
+    ?></span>
+					<span class="citameia-tipo-card-desc"><?php 
+    esc_html_e( 'Contenido más completo que explora un tema a fondo, con contexto y varios ángulos. Rango ideal: 1000-2500 palabras.', 'citameia' );
+    ?></span>
+				</span>
+			</label>
+		</div>
 
 		<?php 
-    $citameia_tipo_desc_js = <<<'CITAMEIA_TIPO_DESC_JS'
+    $citameia_citabilidad_js = <<<'CITAMEIA_CITABILIDAD_JS'
 (function() {
-	var select = document.getElementById('citameia_citabilidad_tipo');
-	var desc   = document.getElementById('citameia_citabilidad_tipo_desc');
-	if (!select || !desc) { return; }
-	function actualizar() {
-		var opcion = select.options[select.selectedIndex];
-		desc.textContent = opcion ? opcion.getAttribute('data-desc') : '';
+	var modoInput  = document.getElementById('citameia_citabilidad_modo');
+	var botones    = document.querySelectorAll('.citameia-modo-btn');
+	var bloqueTexto = document.getElementById('citameia_citabilidad_bloque_texto');
+	var bloqueUrl   = document.getElementById('citameia_citabilidad_bloque_url');
+	if (!modoInput || !bloqueTexto || !bloqueUrl) { return; }
+
+	function activar(modo) {
+		modoInput.value = modo;
+		botones.forEach(function(btn) {
+			btn.classList.toggle('active', btn.getAttribute('data-modo') === modo);
+		});
+		bloqueTexto.style.display = (modo === 'texto') ? '' : 'none';
+		bloqueUrl.style.display   = (modo === 'url') ? '' : 'none';
 	}
-	select.addEventListener('change', actualizar);
-	actualizar();
+
+	botones.forEach(function(btn) {
+		btn.addEventListener('click', function() { activar(btn.getAttribute('data-modo')); });
+	});
+
+	activar(modoInput.value || 'texto');
 })();
-CITAMEIA_TIPO_DESC_JS;
+CITAMEIA_CITABILIDAD_JS;
     wp_register_script(
-        'citameia-citabilidad-tipo-desc',
+        'citameia-citabilidad-modo',
         false,
         array(),
         CITAMEIA_VERSION,
         true
     );
-    wp_enqueue_script( 'citameia-citabilidad-tipo-desc' );
-    wp_add_inline_script( 'citameia-citabilidad-tipo-desc', $citameia_tipo_desc_js );
+    wp_enqueue_script( 'citameia-citabilidad-modo' );
+    wp_add_inline_script( 'citameia-citabilidad-modo', $citameia_citabilidad_js );
     ?>
 
-		<p>
-			<label for="citameia_citabilidad_texto"><strong><?php 
+		<div id="citameia_citabilidad_bloque_texto">
+			<p>
+				<label for="citameia_citabilidad_texto"><strong><?php 
     esc_html_e( 'Texto a analizar', 'citameia' );
     ?></strong></label><br>
-			<textarea name="citameia_citabilidad_texto" id="citameia_citabilidad_texto" rows="10" style="width:100%;max-width:700px;" placeholder="<?php 
+				<textarea name="citameia_citabilidad_texto" id="citameia_citabilidad_texto" rows="10" style="width:100%;max-width:700px;" placeholder="<?php 
     esc_attr_e( 'Pega aquí el texto...', 'citameia' );
     ?>"><?php 
-    echo esc_textarea( wp_strip_all_tags( $texto_enviado ) );
+    echo esc_textarea( wp_strip_all_tags( ( 'texto' === $modo_enviado ? $texto_enviado : '' ) ) );
     ?></textarea>
-		</p>
+			</p>
+		</div>
+
+		<div id="citameia_citabilidad_bloque_url">
+			<p>
+				<label for="citameia_citabilidad_url"><strong><?php 
+    esc_html_e( 'URL a analizar', 'citameia' );
+    ?></strong></label><br>
+				<input type="url" name="citameia_citabilidad_url" id="citameia_citabilidad_url" style="width:100%;max-width:500px;" placeholder="https://" value="<?php 
+    echo esc_attr( $url_enviada );
+    ?>">
+				<p class="description"><?php 
+    esc_html_e( 'Traemos el contenido de la página automáticamente. Solo funciona con páginas públicas y no funciona si el contenido se carga por JavaScript.', 'citameia' );
+    ?></p>
+			</p>
+		</div>
 
 		<p><button type="submit" class="button button-primary"><?php 
     esc_html_e( 'Analizar citabilidad', 'citameia' );
     ?></button></p>
 	</form>
+
+	<?php 
+    if ( '' !== $error_url ) {
+        ?>
+		<div class="notice notice-error" style="margin-top:16px;"><p><?php 
+        echo esc_html( $error_url );
+        ?></p></div>
+	<?php 
+    }
+    ?>
 
 	<?php 
     if ( null !== $resultado ) {
@@ -5689,17 +5932,56 @@ CITAMEIA_TIPO_DESC_JS;
 			<h3 style="margin-top:20px;"><?php 
         esc_html_e( 'Sugerencias', 'citameia' );
         ?></h3>
-			<ul style="list-style:disc;margin-left:20px;">
+			<div class="citameia-sugerencias-list">
 				<?php 
         foreach ( $resultado['sugerencias'] as $s ) {
             ?>
-					<li><?php 
-            echo esc_html( $s );
-            ?></li>
+					<?php 
+            if ( empty( $s['pasos'] ) ) {
+                ?>
+						<div class="citameia-sugerencia-card">
+							<div class="citameia-sugerencia-titulo"><?php 
+                echo esc_html( $s['titulo'] );
+                ?></div>
+							<div class="citameia-sugerencia-texto"><?php 
+                echo esc_html( $s['texto'] );
+                ?></div>
+						</div>
+					<?php 
+            } else {
+                ?>
+						<details class="citameia-sugerencia-card citameia-sugerencia-expandible">
+							<summary>
+								<span class="citameia-sugerencia-titulo"><?php 
+                echo esc_html( $s['titulo'] );
+                ?></span>
+								<span class="citameia-sugerencia-chev">▾</span>
+							</summary>
+							<div class="citameia-sugerencia-texto"><?php 
+                echo esc_html( $s['texto'] );
+                ?></div>
+							<p class="citameia-sugerencia-como"><strong><?php 
+                esc_html_e( 'Cómo corregirlo:', 'citameia' );
+                ?></strong></p>
+							<ol>
+								<?php 
+                foreach ( $s['pasos'] as $paso ) {
+                    ?>
+									<li><?php 
+                    echo esc_html( $paso );
+                    ?></li>
+								<?php 
+                }
+                ?>
+							</ol>
+						</details>
+					<?php 
+            }
+            ?>
 				<?php 
         }
         ?>
-			</ul>
+			</div>
 		</div>
 	<?php 
     }

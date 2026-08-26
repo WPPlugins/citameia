@@ -2,9 +2,9 @@
 Contributors: gizmo13, freemius
 Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.45.0
+Stable tag: 1.46.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,8 +18,9 @@ CítameIA automates the technical GEO (Generative Engine Optimization) and AEO (
 * `[citameia_faq]` shortcode to create FAQs that display on screen AND generate FAQPage schema.
 * Generates and serves an llms.txt file with your business information in a format AI engines can read directly.
 * Audit panel with a "citability score" and an actionable checklist.
+* Content citability analyzer: paste text or a URL and get a score on 3 signals AI engines look for (direct answers, scannable structure, right length for the content type), with concrete suggestions to fix each one.
 * Compatible with WooCommerce (automatic Product schema).
-* Free version included. CítameIA Pro adds AI bot monitoring with history, automatic reports (PDF, weekly email, verified-score badge), score trend history, unlimited FAQ groups, and full AI mention testing breakdown.
+* Free version included. CítameIA Pro adds AI bot monitoring with history (including real human visits referred by ChatGPT, Perplexity, Gemini, or Claude), automatic reports (PDF, weekly email, verified-score badge), score trend history, and full AI mention testing breakdown.
 
 **Note on language:** the plugin's admin interface (buttons, screens, messages) is currently in Spanish. This description is in English for reach, but Spanish is the plugin's source language for now — English translation via the WordPress.org community translation project is planned for a future release.
 
@@ -40,7 +41,7 @@ Search is changing. More people ask ChatGPT, Gemini, Perplexity, or Google AI Ov
 
 = Is CítameIA free? =
 
-Yes. The free version includes business data and schema.org generation, 1 FAQ group, schema validation, llms.txt, your current citability score, Open Graph/Twitter Card tags, an external-presence checklist, and manual AI mention testing with 4 fixed questions. CítameIA Pro adds AI bot monitoring with history, automatic reports (PDF, weekly email, badge), score history, unlimited FAQ groups, and the full AI mention testing breakdown.
+Yes. The free version includes business data and schema.org generation, unlimited FAQ groups, schema validation, llms.txt, your current citability score, a content citability analyzer (paste text or a URL), Open Graph/Twitter Card tags, an external-presence checklist, and manual AI mention testing with 4 fixed questions. CítameIA Pro adds AI bot monitoring with history (including real human visits referred by ChatGPT, Perplexity, Gemini, or Claude), automatic reports (PDF, weekly email, badge), score history, and the full AI mention testing breakdown.
 
 = What is the "citability score"? =
 
@@ -60,7 +61,7 @@ CítameIA uses the Freemius SDK for Pro license management and aggregated, anony
 
 = What happens if I cancel my Pro license? =
 
-Your data and settings are not deleted. Pro-only features (AI bot monitoring, automatic reports, score history, unlimited FAQ groups, and the full AI mention testing breakdown) lock again, but everything in the free version keeps working normally.
+Your data and settings are not deleted. Pro-only features (AI bot monitoring, automatic reports, score history, and the full AI mention testing breakdown) lock again, but everything in the free version — including unlimited FAQ groups — keeps working normally.
 
 == Screenshots ==
 
@@ -72,6 +73,12 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.46.0 =
+* Nuevo (Pro): "Visitas humanas referidas por IA" dentro de Monitoreo de IA — detecta cuando alguien llega desde un link que le dio ChatGPT, Perplexity, Gemini o Claude, con desglose por plataforma. Incluye un aviso honesto: es un estimado, no el total real, porque varias plataformas no siempre comparten ese dato.
+* Nuevo (gratis): la pestaña "Citabilidad" ahora acepta una URL además de pegar texto — trae el contenido de la página automáticamente y lo analiza igual.
+* Rediseño (gratis): "Tipo de contenido" en Citabilidad pasó de un menú desplegable a tarjetas seleccionables, con la descripción de cada opción siempre visible en vez de tener que elegir primero para verla.
+* Mejora (gratis): las sugerencias de Citabilidad ahora son tarjetas expandibles, con explicación de por qué importa cada una y una lista concreta de pasos ("Cómo corregirlo").
 
 = 1.45.0 =
 * Nuevo: aviso amable pidiendo una reseña, que aparece solo en las pantallas del plugin después de 14 días de uso — con un botón directo a WordPress.org y otro para ocultarlo para siempre.
