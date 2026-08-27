@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.49.1
+ * Version: 1.49.2
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.49.1' );
+define( 'CITAMEIA_VERSION', '1.49.2' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -4155,7 +4155,13 @@ function geo_radar_build_llms_content() {
         if ( in_array( $p->post_name, $slugs_excluidos, true ) ) {
             continue;
         }
-        $lines[] = '- [' . get_the_title( $p->ID ) . '](' . get_permalink( $p->ID ) . ')';
+        $titulo_pagina = get_the_title( $p->ID );
+        if ( '' === trim( (string) $titulo_pagina ) ) {
+            // Sin título, el link saldría roto ("- []()"). Mejor un
+            // texto de respaldo legible derivado del slug que dejarlo así.
+            $titulo_pagina = ucwords( str_replace( array('-', '_'), ' ', $p->post_name ) );
+        }
+        $lines[] = '- [' . $titulo_pagina . '](' . get_permalink( $p->ID ) . ')';
     }
     $recent = get_posts( array(
         'numberposts' => 10,

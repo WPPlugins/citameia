@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.49.1
+Stable tag: 1.49.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,12 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.49.2 =
+* Arreglo: si una página no tiene título (queda vacío en WordPress),
+  "Páginas principales" en llms.txt generaba un link roto sin texto
+  visible ("- []()"). Ahora usa un texto de respaldo legible derivado
+  del link cuando el título está vacío.
 
 = 1.49.1 =
 * Arreglo: "Links que no combinan con su título" marcaba falsamente
