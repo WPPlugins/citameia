@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.46.0
+Stable tag: 1.47.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,16 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.47.0 =
+* Arreglo: "Páginas principales" en llms.txt ya no incluye las páginas de utilidad de WooCommerce (carrito, checkout, mi cuenta, tienda) ni "Sample Page" — ninguna le aporta nada a una IA tratando de entender el negocio.
+* Arreglo: el resumen del negocio en llms.txt ahora usa el formato blockquote (`>`) que pide el estándar, justo después del título.
+* Arreglo: el chequeo de "llms.txt" en Salud para agentes marcaba
+  incorrectamente el sitio como sin llms.txt cuando el hosting no
+  permite escribir el archivo físico en la raíz del sitio, aunque el
+  rewrite de respaldo del plugin ya lo estuviera sirviendo bien.
+  Ahora, si no encuentra el archivo físico, confirma con una petición
+  real a la URL pública antes de reportar el problema.
 
 = 1.46.0 =
 * Nuevo (Pro): "Visitas humanas referidas por IA" dentro de Monitoreo de IA — detecta cuando alguien llega desde un link que le dio ChatGPT, Perplexity, Gemini o Claude, con desglose por plataforma. Incluye un aviso honesto: es un estimado, no el total real, porque varias plataformas no siempre comparten ese dato.

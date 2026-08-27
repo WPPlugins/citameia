@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.46.0
+ * Version: 1.47.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.46.0' );
+define( 'CITAMEIA_VERSION', '1.47.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -4115,10 +4115,13 @@ function geo_radar_build_llms_content() {
     $lines = array();
     $lines[] = '# ' . $s['business_name'];
     $lines[] = '';
+    // El estándar llms.txt pide que el resumen vaya en formato blockquote,
+    // justo después del H1 — así lo hacen todos los ejemplos oficiales
+    // (incluido el de Anthropic).
     if ( !empty( $s['llms_intro'] ) ) {
-        $lines[] = $s['llms_intro'];
+        $lines[] = '> ' . str_replace( "\n", ' ', $s['llms_intro'] );
     } elseif ( !empty( $s['description'] ) ) {
-        $lines[] = $s['description'];
+        $lines[] = '> ' . str_replace( "\n", ' ', $s['description'] );
     }
     $lines[] = '';
     $lines[] = '## ' . __( 'Información del negocio', 'citameia' );
@@ -4137,11 +4140,35 @@ function geo_radar_build_llms_content() {
     $lines[] = '- ' . __( 'Sitio web:', 'citameia' ) . ' ' . home_url();
     $lines[] = '';
     $lines[] = '## ' . __( 'Páginas principales', 'citameia' );
+    // WooCommerce crea estas páginas de utilidad (carrito, checkout, cuenta)
+    // automáticamente, y WordPress crea "Sample Page" al instalarse — ninguna
+    // le aporta nada a una IA tratando de entender el negocio, así que las
+    // excluimos aunque técnicamente sean páginas publicadas del sitio.
+    $slugs_excluidos = array('sample-page');
+    if ( function_exists( 'wc_get_page_id' ) ) {
+        foreach ( array(
+            'cart',
+            'checkout',
+            'myaccount',
+            'shop'
+        ) as $clave_wc ) {
+            $id_pagina_wc = wc_get_page_id( $clave_wc );
+            if ( $id_pagina_wc > 0 ) {
+                $pagina_wc = get_post( $id_pagina_wc );
+                if ( $pagina_wc ) {
+                    $slugs_excluidos[] = $pagina_wc->post_name;
+                }
+            }
+        }
+    }
     $pages = get_pages( array(
         'sort_column' => 'menu_order',
         'number'      => 15,
     ) );
     foreach ( $pages as $p ) {
+        if ( in_array( $p->post_name, $slugs_excluidos, true ) ) {
+            continue;
+        }
         $lines[] = '- [' . get_the_title( $p->ID ) . '](' . get_permalink( $p->ID ) . ')';
     }
     $recent = get_posts( array(
@@ -6037,6 +6064,29 @@ function citameia_salud_revisar_imagenes(  $html  ) {
 }
 
 /**
+ * Confirma si llms.txt de verdad responde para un visitante, sin
+ * asumir que la única forma válida es el archivo físico. Muchos
+ * hostings no dejan escribir en la raíz del sitio; en esos casos el
+ * rewrite de respaldo (geo_radar_maybe_serve_llms_virtual) sirve el
+ * contenido igual, y el chequeo de salud debe reflejar eso — no
+ * marcar en rojo algo que en realidad sí funciona para quien lo pide.
+ */
+function citameia_llms_txt_funciona() {
+    if ( file_exists( trailingslashit( ABSPATH ) . 'llms.txt' ) ) {
+        return true;
+    }
+    // Camino lento solo si el archivo físico no existe: confirmamos con
+    // una petición real a la URL pública, igual que la vería un bot.
+    $respuesta = wp_safe_remote_get( home_url( '/llms.txt' ), array(
+        'timeout' => 5,
+    ) );
+    if ( is_wp_error( $respuesta ) || 200 !== (int) wp_remote_retrieve_response_code( $respuesta ) ) {
+        return false;
+    }
+    return '' !== trim( wp_remote_retrieve_body( $respuesta ) );
+}
+
+/**
  * Recorre el contenido publicado (posts, páginas, y productos si hay
  * WooCommerce activo) buscando los mismos problemas que reprueban en
  * la categoría "Navegación con agentes" de Google.
@@ -6084,7 +6134,7 @@ function citameia_salud_agentes_analizar() {
         'paginas_revisadas' => $paginas_revisadas,
         'total_sin_alt'     => $total_sin_alt,
         'total_sin_dim'     => $total_sin_dim,
-        'llms_txt_existe'   => file_exists( ABSPATH . 'llms.txt' ),
+        'llms_txt_existe'   => citameia_llms_txt_funciona(),
         'peores_paginas'    => array_slice( $por_pagina, 0, 10 ),
     );
 }
