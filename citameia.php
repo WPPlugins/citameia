@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.47.0
+ * Version: 1.49.1
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.47.0' );
+define( 'CITAMEIA_VERSION', '1.49.1' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -4140,27 +4140,13 @@ function geo_radar_build_llms_content() {
     $lines[] = '- ' . __( 'Sitio web:', 'citameia' ) . ' ' . home_url();
     $lines[] = '';
     $lines[] = '## ' . __( 'Páginas principales', 'citameia' );
-    // WooCommerce crea estas páginas de utilidad (carrito, checkout, cuenta)
-    // automáticamente, y WordPress crea "Sample Page" al instalarse — ninguna
-    // le aporta nada a una IA tratando de entender el negocio, así que las
-    // excluimos aunque técnicamente sean páginas publicadas del sitio.
-    $slugs_excluidos = array('sample-page');
-    if ( function_exists( 'wc_get_page_id' ) ) {
-        foreach ( array(
-            'cart',
-            'checkout',
-            'myaccount',
-            'shop'
-        ) as $clave_wc ) {
-            $id_pagina_wc = wc_get_page_id( $clave_wc );
-            if ( $id_pagina_wc > 0 ) {
-                $pagina_wc = get_post( $id_pagina_wc );
-                if ( $pagina_wc ) {
-                    $slugs_excluidos[] = $pagina_wc->post_name;
-                }
-            }
-        }
-    }
+    // WooCommerce y sus plugins de wishlist/comparador crean páginas de
+    // utilidad automáticamente, y WordPress crea "Sample Page" al
+    // instalarse — ninguna le aporta nada a una IA tratando de entender
+    // el negocio, así que las excluimos aunque técnicamente sean páginas
+    // publicadas del sitio. Mismo criterio que usa "Salud para agentes"
+    // para no marcarlas como contenido mal etiquetado.
+    $slugs_excluidos = citameia_slugs_paginas_de_utilidad();
     $pages = get_pages( array(
         'sort_column' => 'menu_order',
         'number'      => 15,
@@ -6091,6 +6077,114 @@ function citameia_llms_txt_funciona() {
  * WooCommerce activo) buscando los mismos problemas que reprueban en
  * la categoría "Navegación con agentes" de Google.
  */
+/**
+ * Compara las palabras del slug de una publicación contra las de su
+ * título. Un slug que quedó de una plantilla o de contenido de
+ * demostración (muy común al importar temas de WooCommerce/Elementor)
+ * casi nunca comparte ninguna palabra real con el título que se le
+ * puso después — por ejemplo "Época de cerezos" viviendo en
+ * /70-deal-on-clothing-this-summer/. No es un error técnico, pero sí
+ * una mala señal tanto para SEO como para que una IA entienda el
+ * contenido, así que vale la pena señalarlo para revisión manual.
+ */
+function citameia_slug_no_coincide_con_titulo(  $titulo, $slug  ) {
+    if ( '' === trim( (string) $titulo ) || '' === trim( (string) $slug ) ) {
+        return false;
+    }
+    // Acrónimos/abreviaciones que son un link válido aunque no compartan
+    // ninguna letra con el título — son convención reconocida incluso en
+    // sitios en español, no una señal de contenido mal etiquetado.
+    $acronimos_validos = array('faq', 'faqs');
+    if ( in_array( strtolower( trim( $slug, '/' ) ), $acronimos_validos, true ) ) {
+        return false;
+    }
+    // Quita acentos para comparar limpio ("época" vs "epoca").
+    $normalizar = function ( $texto ) {
+        $texto = remove_accents( $texto );
+        $texto = strtolower( $texto );
+        $palabras = preg_split(
+            '/[^a-z0-9]+/',
+            $texto,
+            -1,
+            PREG_SPLIT_NO_EMPTY
+        );
+        // Palabras de relleno que no cuentan como coincidencia real.
+        $relleno = array(
+            'de',
+            'la',
+            'el',
+            'los',
+            'las',
+            'y',
+            'a',
+            'en',
+            'un',
+            'una',
+            'the',
+            'a',
+            'an',
+            'and',
+            'of'
+        );
+        return array_values( array_diff( $palabras, $relleno ) );
+    };
+    $palabras_titulo = $normalizar( $titulo );
+    $palabras_slug = $normalizar( str_replace( '-', ' ', $slug ) );
+    if ( empty( $palabras_titulo ) || empty( $palabras_slug ) ) {
+        return false;
+    }
+    $coincidencias = array_intersect( $palabras_titulo, $palabras_slug );
+    return empty( $coincidencias );
+}
+
+/**
+ * Junta los slugs de páginas de utilidad conocidas — del core de
+ * WooCommerce y de plugins de terceros comunes (wishlist, comparador)
+ * — que no le aportan nada a una IA ni tienen caso revisar como
+ * "contenido mal etiquetado", porque las genera el plugin
+ * automáticamente y no están pensadas para editarse a mano. Se usa
+ * tanto para armar "Páginas principales" en llms.txt como para no
+ * marcarlas falsamente en el chequeo de links que no combinan con su
+ * título.
+ */
+function citameia_slugs_paginas_de_utilidad() {
+    $slugs = array('sample-page');
+    if ( function_exists( 'wc_get_page_id' ) ) {
+        foreach ( array(
+            'cart',
+            'checkout',
+            'myaccount',
+            'shop'
+        ) as $clave_wc ) {
+            $id_pagina_wc = wc_get_page_id( $clave_wc );
+            if ( $id_pagina_wc > 0 ) {
+                $pagina_wc = get_post( $id_pagina_wc );
+                if ( $pagina_wc ) {
+                    $slugs[] = $pagina_wc->post_name;
+                }
+            }
+        }
+    }
+    // Wishlist (YITH / TI WooCommerce Wishlist) y Comparador (YITH
+    // WooCommerce Compare) guardan el ID de su página en su propia
+    // opción, cada uno con su propio nombre.
+    foreach ( array('yith_wcwl_wishlist_page_id', 'tinvwl_wishlist_page_id', 'yith_woocompare_compare_page_id') as $opcion_utilidad ) {
+        $id_pagina_utilidad = (int) get_option( $opcion_utilidad );
+        if ( $id_pagina_utilidad > 0 ) {
+            $pagina_utilidad = get_post( $id_pagina_utilidad );
+            if ( $pagina_utilidad ) {
+                $slugs[] = $pagina_utilidad->post_name;
+            }
+        }
+    }
+    // Respaldo por si la opción no existe o cambia de nombre entre
+    // versiones del plugin: estos slugs son los que usan por defecto y
+    // casi nunca se personalizan.
+    $slugs[] = 'yith-compare';
+    $slugs[] = 'wishlist';
+    return array_unique( $slugs );
+}
+
 function citameia_salud_agentes_analizar() {
     $tipos = array('post', 'page');
     if ( class_exists( 'WooCommerce' ) ) {
@@ -6104,9 +6198,11 @@ function citameia_salud_agentes_analizar() {
         'no_found_rows'  => true,
     ));
     $por_pagina = array();
+    $slugs_sospechosos = array();
     $total_sin_alt = 0;
     $total_sin_dim = 0;
     $paginas_revisadas = 0;
+    $paginas_de_utilidad = citameia_slugs_paginas_de_utilidad();
     foreach ( $query->posts as $post_id ) {
         $contenido = get_post_field( 'post_content', $post_id );
         if ( empty( $contenido ) ) {
@@ -6125,6 +6221,17 @@ function citameia_salud_agentes_analizar() {
                 'sin_dim' => $rev['sin_dimensiones'],
             );
         }
+        $titulo = get_the_title( $post_id );
+        $slug = get_post_field( 'post_name', $post_id );
+        if ( !in_array( $slug, $paginas_de_utilidad, true ) && citameia_slug_no_coincide_con_titulo( $titulo, $slug ) ) {
+            $slugs_sospechosos[] = array(
+                'id'     => $post_id,
+                'titulo' => $titulo,
+                'slug'   => $slug,
+                'editar' => get_edit_post_link( $post_id, 'raw' ),
+                'ver'    => get_permalink( $post_id ),
+            );
+        }
     }
     usort( $por_pagina, function ( $a, $b ) {
         return $b['sin_alt'] + $b['sin_dim'] - ($a['sin_alt'] + $a['sin_dim']);
@@ -6136,6 +6243,7 @@ function citameia_salud_agentes_analizar() {
         'total_sin_dim'     => $total_sin_dim,
         'llms_txt_existe'   => citameia_llms_txt_funciona(),
         'peores_paginas'    => array_slice( $por_pagina, 0, 10 ),
+        'slugs_sospechosos' => array_slice( $slugs_sospechosos, 0, 15 ),
     );
 }
 
@@ -6295,6 +6403,66 @@ function citameia_render_mentions_tab_salud() {
 		<?php 
         }
         ?>
+
+		<?php 
+        if ( !empty( $resultado['slugs_sospechosos'] ) ) {
+            ?>
+			<h3><?php 
+            esc_html_e( 'Links que no combinan con su título', 'citameia' );
+            ?></h3>
+			<p class="description">
+				<?php 
+            esc_html_e( 'El link de estas páginas no comparte ninguna palabra con su título — típico de contenido que viene de una plantilla o demo (por ejemplo, de un tema de tienda) y nunca se le actualizó el link al ponerle su título real. No es un error técnico, pero sí una mala señal tanto para SEO como para que una IA entienda de qué trata cada página.', 'citameia' );
+            ?>
+			</p>
+			<table class="widefat striped" style="max-width:800px;">
+				<thead>
+					<tr>
+						<th><?php 
+            esc_html_e( 'Título', 'citameia' );
+            ?></th>
+						<th><?php 
+            esc_html_e( 'Link actual', 'citameia' );
+            ?></th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php 
+            foreach ( $resultado['slugs_sospechosos'] as $s ) {
+                ?>
+						<tr>
+							<td><?php 
+                echo esc_html( $s['titulo'] );
+                ?></td>
+							<td><a href="<?php 
+                echo esc_url( $s['ver'] );
+                ?>" target="_blank" rel="noopener">/<?php 
+                echo esc_html( $s['slug'] );
+                ?>/</a></td>
+							<td>
+								<?php 
+                if ( $s['editar'] ) {
+                    ?>
+									<a href="<?php 
+                    echo esc_url( $s['editar'] );
+                    ?>"><?php 
+                    esc_html_e( 'Editar →', 'citameia' );
+                    ?></a>
+								<?php 
+                }
+                ?>
+							</td>
+						</tr>
+					<?php 
+            }
+            ?>
+				</tbody>
+			</table>
+		<?php 
+        }
+        ?>
+
 	<?php 
     }
     ?>

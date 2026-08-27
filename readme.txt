@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.47.0
+Stable tag: 1.49.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,28 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.49.1 =
+* Arreglo: "Links que no combinan con su título" marcaba falsamente
+  páginas como "Preguntas frecuentes" (link /faq/) — FAQ es un
+  acrónimo reconocido, no una señal de contenido mal etiquetado.
+* Arreglo: ese mismo chequeo, y "Páginas principales" en llms.txt,
+  ahora también excluyen la página del comparador de YITH WooCommerce
+  Compare — mismo criterio que ya aplicaba a wishlist.
+
+= 1.49.0 =
+* Nuevo (gratis): "Salud para agentes" ahora también detecta páginas y
+  posts cuyo link no comparte ninguna palabra con su título — señal
+  típica de contenido que viene de una plantilla o demo (por ejemplo,
+  de un tema de tienda) y nunca se le actualizó el link al ponerle su
+  título real. Aparece como "Links que no combinan con su título",
+  con acceso directo para editar cada uno.
+
+= 1.48.0 =
+* Arreglo: "Páginas principales" en llms.txt ahora también excluye la
+  página de wishlist si tienes instalado YITH WooCommerce Wishlist o
+  TI WooCommerce Wishlist — el mismo criterio que ya aplicaba a
+  carrito, checkout y cuenta.
 
 = 1.47.0 =
 * Arreglo: "Páginas principales" en llms.txt ya no incluye las páginas de utilidad de WooCommerce (carrito, checkout, mi cuenta, tienda) ni "Sample Page" — ninguna le aporta nada a una IA tratando de entender el negocio.
