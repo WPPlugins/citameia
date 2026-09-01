@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.49.2
+Stable tag: 1.53.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,9 +18,9 @@ CítameIA automates the technical GEO (Generative Engine Optimization) and AEO (
 * `[citameia_faq]` shortcode to create FAQs that display on screen AND generate FAQPage schema.
 * Generates and serves an llms.txt file with your business information in a format AI engines can read directly.
 * Audit panel with a "citability score" and an actionable checklist.
-* Content citability analyzer: paste text or a URL and get a score on 3 signals AI engines look for (direct answers, scannable structure, right length for the content type), with concrete suggestions to fix each one.
-* Compatible with WooCommerce (automatic Product schema).
-* Free version included. CítameIA Pro adds AI bot monitoring with history (including real human visits referred by ChatGPT, Perplexity, Gemini, or Claude), automatic reports (PDF, weekly email, verified-score badge), score trend history, and full AI mention testing breakdown.
+* Content citability analyzer: paste text or a URL and get a score on 3 signals AI engines look for (direct answers, scannable structure, right length for the content type), with concrete suggestions to fix each one. Optionally compare your results against a competitor tested with the same question.
+* Compatible with WooCommerce (automatic Product schema, plus a "Products most visited via AI" report for Pro users showing which of your products AI engines are actually sending customers to).
+* Free version included. CítameIA Pro adds AI bot monitoring with history (including real human visits referred by ChatGPT, Perplexity, Gemini, or Claude, and which products they visited on WooCommerce stores), automatic reports (PDF, weekly email, verified-score badge) with a redesigned layout, score trend history, and full AI mention testing breakdown.
 
 **Note on language:** the plugin's admin interface (buttons, screens, messages) is currently in Spanish. This description is in English for reach, but Spanish is the plugin's source language for now — English translation via the WordPress.org community translation project is planned for a future release.
 
@@ -41,7 +41,7 @@ Search is changing. More people ask ChatGPT, Gemini, Perplexity, or Google AI Ov
 
 = Is CítameIA free? =
 
-Yes. The free version includes business data and schema.org generation, unlimited FAQ groups, schema validation, llms.txt, your current citability score, a content citability analyzer (paste text or a URL), Open Graph/Twitter Card tags, an external-presence checklist, and manual AI mention testing with 4 fixed questions. CítameIA Pro adds AI bot monitoring with history (including real human visits referred by ChatGPT, Perplexity, Gemini, or Claude), automatic reports (PDF, weekly email, badge), score history, and the full AI mention testing breakdown.
+Yes. The free version includes business data and schema.org generation, unlimited FAQ groups, schema validation, llms.txt, your current citability score, a content citability analyzer (paste text or a URL), Open Graph/Twitter Card tags, an external-presence checklist, and manual AI mention testing with 4 fixed questions plus an optional competitor comparison. CítameIA Pro adds AI bot monitoring with history (including real human visits referred by ChatGPT, Perplexity, Gemini, or Claude, and which WooCommerce products they visited), automatic reports (PDF, weekly email, badge), score history, and the full AI mention testing breakdown.
 
 = What is the "citability score"? =
 
@@ -73,6 +73,45 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.53.0 =
+* Rediseño (Pro): el correo semanal automático ahora usa el mismo
+  lenguaje visual que el reporte PDF — score en su propio círculo,
+  métricas en tarjetas de color, bots en chips, productos en tarjetas
+  con foto — construido con tablas HTML compatibles con Outlook y
+  Gmail, sin depender de la imagen del pastel (que se veía mal en
+  varios programas de correo).
+
+= 1.52.1 =
+* Arreglo: el botón "Imprimir / Guardar como PDF" del reporte
+  quedaba pegado a la esquina de la pantalla en vez de alinearse con
+  el contenido. Ahora está alineado al margen derecho del reporte.
+
+= 1.52.0 =
+* Rediseño (Pro): el reporte PDF imprimible tiene una nueva apariencia
+  — score destacado arriba en su propia tarjeta, métricas con tarjetas
+  de color, productos con foto en tarjetas con sombra, y un checklist
+  con iconos redondos en vez de solo texto plano.
+
+= 1.51.0 =
+* Nuevo (Pro, requiere WooCommerce): "Productos más visitados por IA"
+  también aparece ahora en la pantalla de Reportes, en el reporte PDF
+  imprimible, y en el correo semanal automático — con foto de cada
+  producto, no solo el nombre.
+* Mejora: en Monitoreo de IA, "Productos más visitados por IA" ahora
+  muestra los 3 primeros con foto en tarjetas, y el resto en una lista
+  simple debajo.
+
+= 1.50.0 =
+* Nuevo (Pro, requiere WooCommerce): dentro de "Visitas humanas
+  referidas por IA", nueva tabla "Productos más visitados por IA" —
+  qué productos de tu tienda está recomendando la IA de verdad, no
+  solo tráfico genérico.
+* Nuevo (gratis): en "Menciones", ahora puedes anotar si la IA también
+  mencionó a un competidor en la misma respuesta. Con eso, aparece una
+  nueva sección "Tú vs. tu competencia" comparando qué tan seguido
+  apareces tú contra qué tan seguido aparece cada competidor, en las
+  mismas preguntas.
 
 = 1.49.2 =
 * Arreglo: si una página no tiene título (queda vacío en WordPress),

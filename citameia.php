@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.49.2
+ * Version: 1.53.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.49.2' );
+define( 'CITAMEIA_VERSION', '1.53.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -1328,6 +1328,16 @@ function citameia_render_reportes_page() {
 }
 
 function citameia_render_crawlers_page() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo decide qué pestaña pintar, no procesa ni guarda nada.
+    $tab_actual = ( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'bots' );
+    $tabs_validas = array('bots', 'visitas');
+    if ( !in_array( $tab_actual, $tabs_validas, true ) ) {
+        $tab_actual = 'bots';
+    }
+    $tabs = array(
+        'bots'    => __( 'Bots', 'citameia' ),
+        'visitas' => __( 'Visitas humanas', 'citameia' ),
+    );
     ?>
 	<div class="wrap geo-radar-wrap">
 		<?php 
@@ -1349,12 +1359,35 @@ function citameia_render_crawlers_page() {
         ) );
         ?>
 		<?php 
+    } else {
+        ?>
+
+			<div class="citameia-tabs citameia-tabs-sub">
+				<?php 
+        foreach ( $tabs as $slug => $label ) {
+            ?>
+					<a href="<?php 
+            echo esc_url( admin_url( 'admin.php?page=citameia-crawlers&tab=' . $slug ) );
+            ?>"
+						class="citameia-tab<?php 
+            echo ( $slug === $tab_actual ? ' active' : '' );
+            ?>">
+						<?php 
+            echo esc_html( $label );
+            ?>
+					</a>
+				<?php 
+        }
+        ?>
+			</div>
+
+			<?php 
+        // This IF block is stripped entirely from the free version by Freemius.
+        ?>
+			<?php 
+        ?>
+		<?php 
     }
-    ?>
-		<?php 
-    // This IF block is stripped entirely from the free version by Freemius.
-    ?>
-		<?php 
     ?>
 	</div>
 	<?php 
@@ -4924,18 +4957,23 @@ function citameia_handle_mention_test_save() {
     // "Citado con enlace" solo tiene sentido si sí te mencionó; si no te mencionó, no aplica.
     $linked = $mentioned && isset( $_POST['mention_linked'] ) && 'si' === sanitize_text_field( wp_unslash( $_POST['mention_linked'] ) );
     $notes = ( isset( $_POST['mention_notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['mention_notes'] ) ) : '' );
+    $competidor_nombre = ( isset( $_POST['mention_competidor'] ) ? sanitize_text_field( wp_unslash( $_POST['mention_competidor'] ) ) : '' );
+    // "¿Mencionó al competidor?" solo aplica si de verdad se dio un nombre de competidor.
+    $competidor_mencionado = '' !== $competidor_nombre && isset( $_POST['mention_competidor_mencionado'] ) && 'si' === sanitize_text_field( wp_unslash( $_POST['mention_competidor_mencionado'] ) );
     if ( '' === $query ) {
         return;
     }
     $tests = citameia_get_mention_tests();
     $tests[] = array(
-        'id'        => uniqid( 'mt_' ),
-        'date'      => current_time( 'Y-m-d' ),
-        'engine'    => $engine,
-        'query'     => $query,
-        'mentioned' => $mentioned,
-        'linked'    => $linked,
-        'notes'     => $notes,
+        'id'                    => uniqid( 'mt_' ),
+        'date'                  => current_time( 'Y-m-d' ),
+        'engine'                => $engine,
+        'query'                 => $query,
+        'mentioned'             => $mentioned,
+        'linked'                => $linked,
+        'notes'                 => $notes,
+        'competidor_nombre'     => $competidor_nombre,
+        'competidor_mencionado' => $competidor_mencionado,
     );
     if ( count( $tests ) > 200 ) {
         $tests = array_slice( $tests, -200 );
@@ -5074,6 +5112,107 @@ function citameia_render_mentions_tab_menciones() {
 						<div class="geo-radar-kpi-label"><?php 
             esc_html_e( 'Veces citado con enlace (de las que te mencionaron)', 'citameia' );
             ?></div>
+					</div>
+				<?php 
+        }
+        ?>
+			</div>
+		<?php 
+    }
+    ?>
+
+		<?php 
+    // Comparación contra competidores: solo con los pares de pruebas donde
+    // SÍ se dio un nombre de competidor en la misma pregunta — no tiene
+    // caso comparar contra pruebas donde nunca se anotó a nadie más.
+    $competidores = array();
+    foreach ( $tests as $t ) {
+        if ( empty( $t['competidor_nombre'] ) ) {
+            continue;
+        }
+        $clave = mb_strtolower( trim( $t['competidor_nombre'] ) );
+        if ( !isset( $competidores[$clave] ) ) {
+            $competidores[$clave] = array(
+                'nombre'                => $t['competidor_nombre'],
+                'total'                 => 0,
+                'tu_mencionado'         => 0,
+                'competidor_mencionado' => 0,
+            );
+        }
+        $competidores[$clave]['total']++;
+        if ( !empty( $t['mentioned'] ) ) {
+            $competidores[$clave]['tu_mencionado']++;
+        }
+        if ( !empty( $t['competidor_mencionado'] ) ) {
+            $competidores[$clave]['competidor_mencionado']++;
+        }
+    }
+    ?>
+		<?php 
+    if ( !empty( $competidores ) ) {
+        ?>
+			<div class="citameia-step-card">
+				<div class="citameia-step-head"><h2><?php 
+        esc_html_e( 'Tú vs. tu competencia', 'citameia' );
+        ?></h2></div>
+				<p class="description"><?php 
+        esc_html_e( 'Basado en las pruebas donde anotaste el nombre de un competidor en la misma pregunta que probaste.', 'citameia' );
+        ?></p>
+				<?php 
+        foreach ( $competidores as $c ) {
+            ?>
+					<?php 
+            $tu_pct = ( $c['total'] > 0 ? round( $c['tu_mencionado'] / $c['total'] * 100 ) : 0 );
+            $el_pct = ( $c['total'] > 0 ? round( $c['competidor_mencionado'] / $c['total'] * 100 ) : 0 );
+            ?>
+					<div style="margin-bottom:18px;max-width:600px;">
+						<p style="margin:0 0 6px;font-weight:600;">
+							<?php 
+            /* translators: %s: número de pruebas donde se comparó contra este competidor */
+            echo esc_html( sprintf( _n(
+                '%s prueba en común',
+                '%s pruebas en común',
+                $c['total'],
+                'citameia'
+            ), $c['total'] ) );
+            ?>
+							— <?php 
+            echo esc_html( $c['nombre'] );
+            ?>
+						</p>
+						<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+							<span style="width:110px;flex-shrink:0;font-size:13px;"><?php 
+            esc_html_e( 'Tú', 'citameia' );
+            ?></span>
+							<div style="flex:1;background:#eee;border-radius:4px;overflow:hidden;height:18px;">
+								<div style="width:<?php 
+            echo esc_attr( $tu_pct );
+            ?>%;background:#1E7A4C;height:100%;"></div>
+							</div>
+							<span style="width:45px;text-align:right;font-size:13px;"><?php 
+            echo esc_html( $tu_pct );
+            ?>%</span>
+						</div>
+						<div style="display:flex;align-items:center;gap:10px;">
+							<span style="width:110px;flex-shrink:0;font-size:13px;" title="<?php 
+            echo esc_attr( $c['nombre'] );
+            ?>"><?php 
+            echo esc_html( mb_strimwidth(
+                $c['nombre'],
+                0,
+                14,
+                '…'
+            ) );
+            ?></span>
+							<div style="flex:1;background:#eee;border-radius:4px;overflow:hidden;height:18px;">
+								<div style="width:<?php 
+            echo esc_attr( $el_pct );
+            ?>%;background:#8A6529;height:100%;"></div>
+							</div>
+							<span style="width:45px;text-align:right;font-size:13px;"><?php 
+            echo esc_html( $el_pct );
+            ?>%</span>
+						</div>
 					</div>
 				<?php 
         }
@@ -5249,11 +5388,33 @@ function citameia_render_mentions_tab_menciones() {
 					</td>
 				</tr>
 				<tr>
+					<th><label for="mention_competidor"><?php 
+    esc_html_e( 'Nombre de un competidor (opcional)', 'citameia' );
+    ?></label></th>
+					<td>
+						<input type="text" id="mention_competidor" name="mention_competidor" class="regular-text" placeholder="<?php 
+    esc_attr_e( 'Ej. Librería Tal, Panadería Cual...', 'citameia' );
+    ?>">
+						<p class="description"><?php 
+    esc_html_e( 'Si en esa misma respuesta la IA también mencionó a algún competidor tuyo, anótalo aquí — así puedes comparar quién aparece más seguido en las mismas preguntas.', 'citameia' );
+    ?></p>
+						<p id="mention_competidor_mencionado_row" style="display:none;margin-top:8px;">
+							<label><input type="radio" name="mention_competidor_mencionado" value="si"> <?php 
+    esc_html_e( 'Sí, también lo mencionó', 'citameia' );
+    ?></label>
+							&nbsp;&nbsp;
+							<label><input type="radio" name="mention_competidor_mencionado" value="no" checked> <?php 
+    esc_html_e( 'No, a él no lo mencionó', 'citameia' );
+    ?></label>
+						</p>
+					</td>
+				</tr>
+				<tr>
 					<th><label for="mention_notes"><?php 
     esc_html_e( 'Notas (opcional)', 'citameia' );
     ?></label></th>
 					<td><textarea id="mention_notes" name="mention_notes" rows="2" class="large-text" placeholder="<?php 
-    esc_attr_e( 'Ej. mencionó a la competencia primero, o citó mi página de inicio directamente.', 'citameia' );
+    esc_attr_e( 'Ej. citó mi página de inicio directamente, o mencionó un producto específico.', 'citameia' );
     ?>"></textarea></td>
 				</tr>
 			</table>
@@ -5296,6 +5457,18 @@ function citameia_render_mentions_tab_menciones() {
 			}
 			if (siRadio) { siRadio.addEventListener('change', actualizar); }
 			if (noRadio) { noRadio.addEventListener('change', actualizar); }
+			actualizar();
+		})();
+
+		// La pregunta de "¿sí lo mencionó?" del competidor solo aparece si escribiste un nombre.
+		(function() {
+			var campo = document.getElementById('mention_competidor');
+			var fila  = document.getElementById('mention_competidor_mencionado_row');
+			if (!campo || !fila) { return; }
+			function actualizar() {
+				fila.style.display = campo.value.trim() === '' ? 'none' : '';
+			}
+			campo.addEventListener('input', actualizar);
 			actualizar();
 		})();
 		<?php 

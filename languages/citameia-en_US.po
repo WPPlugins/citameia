@@ -2871,3 +2871,112 @@ msgstr "Title"
 
 msgid "Link actual"
 msgstr "Current link"
+
+msgid "%s prueba en común"
+msgid_plural "%s pruebas en común"
+msgstr[0] "%s test in common"
+msgstr[1] "%s tests in common"
+
+msgid "Tú vs. tu competencia"
+msgstr "You vs. your competition"
+
+msgid ""
+"Basado en las pruebas donde anotaste el nombre de un competidor en la misma "
+"pregunta que probaste."
+msgstr ""
+"Based on the tests where you noted a competitor's name for the same question"
+" you tested."
+
+msgid "Tú"
+msgstr "You"
+
+msgid "Nombre de un competidor (opcional)"
+msgstr "A competitor's name (optional)"
+
+msgid "Ej. Librería Tal, Panadería Cual..."
+msgstr "E.g. Some Bookstore, Some Bakery..."
+
+msgid ""
+"Si en esa misma respuesta la IA también mencionó a algún competidor tuyo, "
+"anótalo aquí — así puedes comparar quién aparece más seguido en las mismas "
+"preguntas."
+msgstr ""
+"If that same answer also mentioned one of your competitors, note it here — "
+"that way you can compare who shows up more often for the same questions."
+
+msgid "Sí, también lo mencionó"
+msgstr "Yes, it mentioned them too"
+
+msgid "No, a él no lo mencionó"
+msgstr "No, it didn't mention them"
+
+msgid ""
+"Ej. citó mi página de inicio directamente, o mencionó un producto "
+"específico."
+msgstr ""
+"E.g. it linked directly to my homepage, or mentioned a specific product."
+
+msgid "Productos más visitados por IA (últimos 30 días)"
+msgstr "Products most visited via AI (last 30 days)"
+
+msgid ""
+"Estos son los productos a los que llegó gente real referida por una IA. Si "
+"un producto aparece aquí seguido, la IA ya lo está recomendando — vale la "
+"pena revisar que su ficha esté completa y bien descrita."
+msgstr ""
+"These are the products that real people, referred by an AI, landed on. If a "
+"product shows up here often, the AI is already recommending it — worth "
+"checking that its listing is complete and well described."
+
+msgid "Producto"
+msgstr "Product"
+
+msgid "Visitas"
+msgstr "Visits"
+
+msgid "Bots"
+msgstr "Bots"
+
+msgid "Visitas humanas"
+msgstr "Human visits"
+
+msgid "%s visita"
+msgid_plural "%s visitas"
+msgstr[0] "%s visit"
+msgstr[1] "%s visits"
+
+msgid "Sin imagen"
+msgstr "No image"
+
+msgid "Productos más visitados por IA esta semana"
+msgstr "Products most visited via AI this week"
+
+msgid "Este reporte refleja el estado del sitio al momento de generarse."
+msgstr "This report reflects the site's state at the time it was generated."
+
+msgid "Reporte de citabilidad ante motores de IA"
+msgstr "Citability report for AI engines"
+
+msgid ""
+"Ya está completo del lado técnico. Lo que sigue moviéndose con el tiempo es "
+"la actividad de bots y las pruebas de mención, abajo."
+msgstr ""
+"The technical side is already complete. What keeps changing over time is bot"
+" activity and mention tests, below."
+
+msgid "Revisa el checklist más abajo para ver qué falta del lado técnico."
+msgstr ""
+"Check the checklist below to see what's still missing on the technical side."
+
+msgid "Visitas reales, no simuladas"
+msgstr "Real visits, not simulated"
+
+msgid "Generado con CítameIA"
+msgstr "Generated with CítameIA"
+
+msgid ""
+"Ya está completo del lado técnico. Lo que sigue moviéndose con el tiempo es "
+"lo de abajo."
+msgstr ""
+"The technical side is already complete. What keeps changing over time is "
+"what's below."
