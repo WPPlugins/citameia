@@ -2980,3 +2980,46 @@ msgid ""
 msgstr ""
 "The technical side is already complete. What keeps changing over time is "
 "what's below."
+
+msgid "¿Sobre qué producto es esta pregunta? (opcional)"
+msgstr "Which product is this question about? (optional)"
+
+msgid "— Ninguno en particular —"
+msgstr "— None in particular —"
+
+msgid ""
+"Si vinculas un producto, esta prueba también va a aparecer en su "
+"\"Visibilidad IA\" dentro de la pantalla de edición del producto."
+msgstr ""
+"If you link a product, this test will also show up in its \"AI Visibility\" "
+"on the product's edit screen."
+
+msgid ""
+"Analizando el producto: %s. El resultado se va a guardar en su ficha de "
+"Visibilidad IA."
+msgstr ""
+"Analyzing product: %s. The result will be saved to its AI Visibility card."
+
+msgid "Guardado en la ficha de \"%s\" — ya lo vas a ver en su Visibilidad IA."
+msgstr "Saved to \"%s\"'s card — you'll see it in its AI Visibility now."
+
+msgid "Visibilidad IA"
+msgstr "AI Visibility"
+
+msgid "Analizado el %s"
+msgstr "Analyzed on %s"
+
+msgid "Todavía no se ha analizado este producto."
+msgstr "This product hasn't been analyzed yet."
+
+msgid "Analizar este producto"
+msgstr "Analyze this product"
+
+msgid "Visitas de IA (30 días)"
+msgstr "AI visits (30 days)"
+
+msgid "Visitas reales de IA a este producto: disponible en CítameIA Pro."
+msgstr "Real AI visits to this product: available in CítameIA Pro."
+
+msgid "Mencionado en %1$d de %2$d prueba(s) manual(es)."
+msgstr "Mentioned in %1$d of %2$d manual test(s)."

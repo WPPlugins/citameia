@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.53.0
+Stable tag: 1.54.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,15 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.54.0 =
+* Nuevo: "Visibilidad IA" — un panel nuevo dentro de la pantalla de
+  edición de cada producto de WooCommerce, que junta el score de
+  Citabilidad (con un botón "Analizar este producto" que pre-rellena
+  su URL), las visitas humanas reales referidas por IA a ese producto
+  específico (Pro), y el resumen de tus pruebas manuales de Menciones
+  vinculadas a ese producto (gratis, con el nuevo campo "¿Sobre qué
+  producto es esta pregunta?").
 
 = 1.53.0 =
 * Rediseño (Pro): el correo semanal automático ahora usa el mismo

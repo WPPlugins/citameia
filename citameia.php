@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.53.0
+ * Version: 1.54.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.53.0' );
+define( 'CITAMEIA_VERSION', '1.54.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -4960,6 +4960,16 @@ function citameia_handle_mention_test_save() {
     $competidor_nombre = ( isset( $_POST['mention_competidor'] ) ? sanitize_text_field( wp_unslash( $_POST['mention_competidor'] ) ) : '' );
     // "¿Mencionó al competidor?" solo aplica si de verdad se dio un nombre de competidor.
     $competidor_mencionado = '' !== $competidor_nombre && isset( $_POST['mention_competidor_mencionado'] ) && 'si' === sanitize_text_field( wp_unslash( $_POST['mention_competidor_mencionado'] ) );
+    // El producto relacionado es opcional, y solo tiene sentido si de verdad
+    // es un producto real de este sitio — no confiamos en el ID que llega
+    // sin verificarlo contra la base de datos.
+    $producto_id = 0;
+    if ( class_exists( 'WooCommerce' ) && !empty( $_POST['mention_producto'] ) ) {
+        $producto_id_enviado = absint( wp_unslash( $_POST['mention_producto'] ) );
+        if ( 'product' === get_post_type( $producto_id_enviado ) ) {
+            $producto_id = $producto_id_enviado;
+        }
+    }
     if ( '' === $query ) {
         return;
     }
@@ -4974,6 +4984,7 @@ function citameia_handle_mention_test_save() {
         'notes'                 => $notes,
         'competidor_nombre'     => $competidor_nombre,
         'competidor_mencionado' => $competidor_mencionado,
+        'producto_id'           => $producto_id,
     );
     if ( count( $tests ) > 200 ) {
         $tests = array_slice( $tests, -200 );
@@ -5387,6 +5398,51 @@ function citameia_render_mentions_tab_menciones() {
     ?></p>
 					</td>
 				</tr>
+				<?php 
+    if ( class_exists( 'WooCommerce' ) ) {
+        ?>
+					<?php 
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo preselecciona una opción del formulario, no procesa ni guarda nada por sí solo.
+        $producto_preseleccionado = ( isset( $_GET['producto'] ) ? absint( wp_unslash( $_GET['producto'] ) ) : 0 );
+        ?>
+					<tr>
+						<th><label for="mention_producto"><?php 
+        esc_html_e( '¿Sobre qué producto es esta pregunta? (opcional)', 'citameia' );
+        ?></label></th>
+						<td>
+							<select id="mention_producto" name="mention_producto">
+								<option value=""><?php 
+        esc_html_e( '— Ninguno en particular —', 'citameia' );
+        ?></option>
+								<?php 
+        $productos_mencion = get_posts( array(
+            'post_type'      => 'product',
+            'post_status'    => 'publish',
+            'posts_per_page' => 300,
+            'orderby'        => 'title',
+            'order'          => 'ASC',
+        ) );
+        foreach ( $productos_mencion as $p ) {
+            ?>
+									<option value="<?php 
+            echo esc_attr( $p->ID );
+            ?>" <?php 
+            selected( $producto_preseleccionado, $p->ID );
+            ?>><?php 
+            echo esc_html( $p->post_title );
+            ?></option>
+								<?php 
+        }
+        ?>
+							</select>
+							<p class="description"><?php 
+        esc_html_e( 'Si vinculas un producto, esta prueba también va a aparecer en su "Visibilidad IA" dentro de la pantalla de edición del producto.', 'citameia' );
+        ?></p>
+						</td>
+					</tr>
+				<?php 
+    }
+    ?>
 				<tr>
 					<th><label for="mention_competidor"><?php 
     esc_html_e( 'Nombre de un competidor (opcional)', 'citameia' );
@@ -5860,10 +5916,30 @@ function citameia_render_mentions_tab_citabilidad() {
     $modo_enviado = 'texto';
     $url_enviada = '';
     $error_url = '';
+    $producto_vinculado = 0;
+    $guardado_en_producto = false;
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- solo pre-rellena el formulario, no procesa ni guarda nada por sí solo.
+    if ( class_exists( 'WooCommerce' ) && !empty( $_GET['producto'] ) && empty( $_POST['citameia_citabilidad_submit'] ) ) {
+        $producto_desde_url = absint( wp_unslash( $_GET['producto'] ) );
+        if ( 'product' === get_post_type( $producto_desde_url ) ) {
+            $producto_vinculado = $producto_desde_url;
+            $modo_enviado = 'url';
+            $url_enviada = get_permalink( $producto_desde_url );
+            $tipo_enviado = 'respuesta';
+        }
+    }
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- se verifica dos líneas abajo, antes de usar cualquier otro campo de $_POST.
     if ( isset( $_POST['citameia_citabilidad_submit'] ) && isset( $_POST['citameia_citabilidad_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['citameia_citabilidad_nonce'] ) ), 'citameia_citabilidad_analizar' ) ) {
         $modo_enviado = ( isset( $_POST['citameia_citabilidad_modo'] ) ? sanitize_key( wp_unslash( $_POST['citameia_citabilidad_modo'] ) ) : 'texto' );
         $tipo_enviado = ( isset( $_POST['citameia_citabilidad_tipo'] ) ? sanitize_key( wp_unslash( $_POST['citameia_citabilidad_tipo'] ) ) : 'guia' );
+        // Mismo criterio que con "mention_producto": no confiamos en el ID
+        // que llega sin verificarlo contra la base de datos.
+        if ( class_exists( 'WooCommerce' ) && !empty( $_POST['citameia_citabilidad_producto_id'] ) ) {
+            $producto_id_enviado = absint( wp_unslash( $_POST['citameia_citabilidad_producto_id'] ) );
+            if ( 'product' === get_post_type( $producto_id_enviado ) ) {
+                $producto_vinculado = $producto_id_enviado;
+            }
+        }
         if ( 'url' === $modo_enviado ) {
             $url_enviada = ( isset( $_POST['citameia_citabilidad_url'] ) ? esc_url_raw( wp_unslash( $_POST['citameia_citabilidad_url'] ) ) : '' );
             if ( '' === $url_enviada || !wp_http_validate_url( $url_enviada ) ) {
@@ -5906,12 +5982,30 @@ function citameia_render_mentions_tab_citabilidad() {
             // Límite de tamaño: no tiene caso analizar textos gigantes pegados/traídos por error.
             $texto_enviado = mb_substr( $texto_enviado, 0, 20000 );
             $resultado = citameia_citabilidad_analizar( $texto_enviado, $tipo_enviado );
+            if ( $producto_vinculado > 0 ) {
+                update_post_meta( $producto_vinculado, '_citameia_citabilidad_score', (int) $resultado['score_general'] );
+                update_post_meta( $producto_vinculado, '_citameia_citabilidad_fecha', current_time( 'mysql' ) );
+                $guardado_en_producto = true;
+            }
         }
     }
     ?>
 	<p class="citameia-page-intro"><?php 
     esc_html_e( 'Pega el texto de una página, o dale la URL, y revisa qué tan citable es su estructura — sin necesidad de IA, solo con patrones que sabemos que un motor de IA prefiere.', 'citameia' );
     ?></p>
+
+	<?php 
+    if ( $producto_vinculado > 0 ) {
+        ?>
+		<div class="notice notice-info inline" style="padding:10px 14px;margin-bottom:16px;">
+									<p style="margin:0;"><?php 
+        /* translators: %s: nombre del producto vinculado */
+        printf( esc_html__( 'Analizando el producto: %s. El resultado se va a guardar en su ficha de Visibilidad IA.', 'citameia' ), '<strong>' . esc_html( get_the_title( $producto_vinculado ) ) . '</strong>' );
+        ?></p>
+		</div>
+	<?php 
+    }
+    ?>
 
 	<form method="post" class="citameia-citabilidad-form">
 		<?php 
@@ -5921,6 +6015,15 @@ function citameia_render_mentions_tab_citabilidad() {
 		<input type="hidden" name="citameia_citabilidad_modo" id="citameia_citabilidad_modo" value="<?php 
     echo esc_attr( $modo_enviado );
     ?>">
+		<?php 
+    if ( $producto_vinculado > 0 ) {
+        ?>
+			<input type="hidden" name="citameia_citabilidad_producto_id" value="<?php 
+        echo esc_attr( $producto_vinculado );
+        ?>">
+		<?php 
+    }
+    ?>
 
 		<div class="citameia-citabilidad-modos" role="tablist">
 			<button type="button" class="citameia-modo-btn<?php 
@@ -6070,6 +6173,19 @@ CITAMEIA_CITABILIDAD_JS;
 			<div class="citameia-step-head"><h2><?php 
         esc_html_e( 'Resultado', 'citameia' );
         ?></h2></div>
+
+			<?php 
+        if ( $guardado_en_producto ) {
+            ?>
+				<div class="notice notice-success inline" style="padding:10px 14px;margin-bottom:16px;">
+										<p style="margin:0;"><?php 
+            /* translators: %s: nombre del producto en el que se guardó el score */
+            printf( esc_html__( 'Guardado en la ficha de "%s" — ya lo vas a ver en su Visibilidad IA.', 'citameia' ), esc_html( get_the_title( $producto_vinculado ) ) );
+            ?></p>
+				</div>
+			<?php 
+        }
+        ?>
 
 			<p style="font-size:28px;font-weight:600;margin:0 0 4px;">
 				<?php 
@@ -6658,6 +6774,132 @@ function citameia_render_mentions_tab_salud() {
 		<p class="description"><?php 
     esc_html_e( 'El protocolo que le permite a un agente de IA ejecutar acciones directamente en tu sitio (como enviar un formulario) todavía es muy nuevo. Cuando la adopción real empiece, esta sección va a ayudarte a exponer esas acciones.', 'citameia' );
     ?></p>
+	</div>
+	<?php 
+}
+
+/**
+ * =========================================================
+ * FICHA DE VISIBILIDAD IA POR PRODUCTO
+ * =========================================================
+ * Junta, en un solo lugar dentro de la pantalla de edición de cada
+ * producto, tres datos que ya existen por separado en el resto del
+ * plugin: el score de Citabilidad (si se analizó este producto en
+ * particular), las visitas humanas reales referidas por IA a este
+ * producto (Pro), y el resumen de las pruebas manuales de Menciones
+ * que se vincularon a este producto (gratis). No agrega ninguna
+ * llamada a IA ni ningún dato nuevo — solo cruza lo que ya existe.
+ */
+add_action( 'add_meta_boxes', 'citameia_registrar_metabox_visibilidad_ia' );
+function citameia_registrar_metabox_visibilidad_ia() {
+    if ( !class_exists( 'WooCommerce' ) ) {
+        return;
+    }
+    add_meta_box(
+        'citameia_visibilidad_ia',
+        __( 'Visibilidad IA', 'citameia' ),
+        'citameia_render_metabox_visibilidad_ia',
+        'product',
+        'side',
+        'default'
+    );
+}
+
+function citameia_render_metabox_visibilidad_ia(  $post  ) {
+    $score = get_post_meta( $post->ID, '_citameia_citabilidad_score', true );
+    $fecha = get_post_meta( $post->ID, '_citameia_citabilidad_fecha', true );
+    $analizar_url = admin_url( 'admin.php?page=citameia-menciones&tab=citabilidad&producto=' . $post->ID );
+    ?>
+	<div style="margin-bottom:4px;">
+		<?php 
+    if ( '' !== $score ) {
+        ?>
+			<p style="margin:0 0 2px;">
+				<strong style="font-size:24px;color:<?php 
+        echo esc_attr( ( $score >= 80 ? '#1E7A4C' : (( $score >= 50 ? '#8A6529' : '#B3261E' )) ) );
+        ?>;"><?php 
+        echo esc_html( $score );
+        ?></strong>
+				<span style="font-size:12px;color:#818B92;"> /100 — <?php 
+        esc_html_e( 'Citabilidad', 'citameia' );
+        ?></span>
+			</p>
+			<?php 
+        if ( $fecha ) {
+            ?>
+				<p style="font-size:11px;color:#A8A296;margin:0 0 10px;">
+										<?php 
+            /* translators: %s: fecha en la que se analizó este producto */
+            printf( esc_html__( 'Analizado el %s', 'citameia' ), esc_html( date_i18n( 'd M Y', strtotime( $fecha ) ) ) );
+            ?>
+				</p>
+			<?php 
+        }
+        ?>
+		<?php 
+    } else {
+        ?>
+			<p style="color:#818B92;font-size:12.5px;margin:0 0 10px;"><?php 
+        esc_html_e( 'Todavía no se ha analizado este producto.', 'citameia' );
+        ?></p>
+		<?php 
+    }
+    ?>
+
+		<p style="margin:0 0 14px;">
+			<a href="<?php 
+    echo esc_url( $analizar_url );
+    ?>" class="button button-secondary" style="width:100%;text-align:center;"><?php 
+    esc_html_e( 'Analizar este producto', 'citameia' );
+    ?></a>
+		</p>
+
+		<?php 
+    if ( citameia_is_pro() ) {
+        ?>
+			<div style="border-top:1px solid #eee;padding-top:10px;margin-bottom:10px;">
+				<p style="margin:0;font-size:20px;font-weight:600;"><?php 
+        echo esc_html( citameia_get_ai_referral_visitas_producto( $post->ID, 30 ) );
+        ?></p>
+				<p style="font-size:11px;color:#818B92;margin:0;"><?php 
+        esc_html_e( 'Visitas de IA (30 días)', 'citameia' );
+        ?></p>
+			</div>
+		<?php 
+    } else {
+        ?>
+			<p style="font-size:11.5px;color:#A8A296;border-top:1px solid #eee;padding-top:10px;margin:0 0 10px;"><?php 
+        esc_html_e( 'Visitas reales de IA a este producto: disponible en CítameIA Pro.', 'citameia' );
+        ?></p>
+		<?php 
+    }
+    ?>
+
+		<?php 
+    $tests_todos = citameia_get_mention_tests();
+    $relacionadas = array_filter( $tests_todos, function ( $t ) use($post) {
+        return !empty( $t['producto_id'] ) && (int) $t['producto_id'] === $post->ID;
+    } );
+    ?>
+		<?php 
+    if ( !empty( $relacionadas ) ) {
+        ?>
+			<?php 
+        $mencionado = count( array_filter( $relacionadas, function ( $t ) {
+            return !empty( $t['mentioned'] );
+        } ) );
+        ?>
+			<div style="border-top:1px solid #eee;padding-top:10px;">
+				<p style="margin:0;font-size:12.5px;">
+										<?php 
+        /* translators: %1$d: número de pruebas donde sí mencionó a este producto, %2$d: total de pruebas registradas para este producto */
+        printf( esc_html__( 'Mencionado en %1$d de %2$d prueba(s) manual(es).', 'citameia' ), $mencionado, count( $relacionadas ) );
+        ?>
+				</p>
+			</div>
+		<?php 
+    }
+    ?>
 	</div>
 	<?php 
 }
