@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.54.0
+Stable tag: 1.56.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,19 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.56.0 =
+* Nuevo: en llms.txt, ahora puedes agregar enlaces a mano (URL +
+  título opcional) para cualquier página que el contenido automático
+  no incluya — una página externa, o algo que no sea post, página, ni
+  producto. Aparecen en su propia sección "Enlaces adicionales", con
+  opción de quitarlos cuando quieras.
+
+= 1.55.0 =
+* Arreglo importante: el llms.txt nunca incluía productos de
+  WooCommerce — ni "Páginas principales" ni "Contenido reciente"
+  los traían, sin importar cuál producto fuera. Ahora hay una
+  sección nueva "Productos" que sí los incluye.
 
 = 1.54.0 =
 * Nuevo: "Visibilidad IA" — un panel nuevo dentro de la pantalla de

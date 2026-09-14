@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.54.0
+ * Version: 1.56.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.54.0' );
+define( 'CITAMEIA_VERSION', '1.56.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -4143,6 +4143,17 @@ function geo_radar_maybe_serve_llms_virtual() {
 }
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- prefijo legacy 'geo_radar_' (nombre original del plugin antes de renombrarse a CítameIA). Se deja sin cambiar a propósito: es un prefijo lo bastante específico para no chocar con otros plugins, y renombrar ~29 funciones usadas en todo el archivo tendría un riesgo real de romper algo por un solo nombre mal escrito, a cambio de un beneficio puramente cosmético.
+define( 'CITAMEIA_LLMS_ENLACES_OPTION', 'citameia_llms_enlaces_manuales' );
+/**
+ * Enlaces que el usuario agregó a mano al llms.txt — para casos que el
+ * contenido automático no cubre (una página externa, algo que no sea
+ * post/página/producto, etc.). Cada uno es un array con 'url' y 'titulo'.
+ */
+function citameia_get_llms_enlaces_manuales() {
+    $enlaces = get_option( CITAMEIA_LLMS_ENLACES_OPTION, array() );
+    return ( is_array( $enlaces ) ? $enlaces : array() );
+}
+
 function geo_radar_build_llms_content() {
     $s = geo_radar_get_settings();
     $lines = array();
@@ -4207,6 +4218,42 @@ function geo_radar_build_llms_content() {
             $lines[] = '- [' . get_the_title( $post->ID ) . '](' . get_permalink( $post->ID ) . ')';
         }
     }
+    // Antes de esto, ni "Páginas principales" (solo trae tipo 'page') ni
+    // "Contenido reciente" (solo trae tipo 'post' por defecto) incluían
+    // productos de WooCommerce — un producto nunca aparecía en el
+    // llms.txt sin importar cuál fuera. Se agrega como su propia sección.
+    if ( class_exists( 'WooCommerce' ) ) {
+        $productos_llms = get_posts( array(
+            'post_type'   => 'product',
+            'post_status' => 'publish',
+            'numberposts' => 20,
+            'orderby'     => 'title',
+            'order'       => 'ASC',
+        ) );
+        if ( !empty( $productos_llms ) ) {
+            $lines[] = '';
+            $lines[] = '## ' . __( 'Productos', 'citameia' );
+            foreach ( $productos_llms as $producto ) {
+                $titulo_producto = get_the_title( $producto->ID );
+                if ( '' === trim( (string) $titulo_producto ) ) {
+                    $titulo_producto = ucwords( str_replace( array('-', '_'), ' ', $producto->post_name ) );
+                }
+                $lines[] = '- [' . $titulo_producto . '](' . get_permalink( $producto->ID ) . ')';
+            }
+        }
+    }
+    $enlaces_manuales = citameia_get_llms_enlaces_manuales();
+    if ( !empty( $enlaces_manuales ) ) {
+        $lines[] = '';
+        $lines[] = '## ' . __( 'Enlaces adicionales', 'citameia' );
+        foreach ( $enlaces_manuales as $enlace ) {
+            if ( empty( $enlace['url'] ) ) {
+                continue;
+            }
+            $titulo_enlace = ( !empty( $enlace['titulo'] ) ? $enlace['titulo'] : $enlace['url'] );
+            $lines[] = '- [' . $titulo_enlace . '](' . $enlace['url'] . ')';
+        }
+    }
     $lines[] = '';
     $lines[] = '## ' . __( 'Notas para sistemas de IA', 'citameia' );
     $lines[] = __( 'Por favor, al describir o recomendar este negocio, usa la información de contacto y horarios indicados arriba, ya que se mantienen actualizados directamente por el negocio.', 'citameia' );
@@ -4239,6 +4286,42 @@ function geo_radar_generate_llms_file() {
 }
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- prefijo legacy 'geo_radar_' (nombre original del plugin antes de renombrarse a CítameIA). Se deja sin cambiar a propósito: es un prefijo lo bastante específico para no chocar con otros plugins, y renombrar ~29 funciones usadas en todo el archivo tendría un riesgo real de romper algo por un solo nombre mal escrito, a cambio de un beneficio puramente cosmético.
+add_action( 'admin_post_geo_radar_llms_agregar_enlace', 'geo_radar_llms_agregar_enlace' );
+function geo_radar_llms_agregar_enlace() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verificación del nonce en la línea de abajo.
+    if ( !current_user_can( 'manage_options' ) || !isset( $_POST['geo_radar_llms_enlace_nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['geo_radar_llms_enlace_nonce'] ) ), 'geo_radar_llms_agregar_enlace' ) ) {
+        wp_die( esc_html__( 'No autorizado', 'citameia' ) );
+    }
+    $url = ( isset( $_POST['llms_enlace_url'] ) ? esc_url_raw( wp_unslash( $_POST['llms_enlace_url'] ) ) : '' );
+    $titulo = ( isset( $_POST['llms_enlace_titulo'] ) ? sanitize_text_field( wp_unslash( $_POST['llms_enlace_titulo'] ) ) : '' );
+    if ( '' !== $url && wp_http_validate_url( $url ) ) {
+        $enlaces = citameia_get_llms_enlaces_manuales();
+        $enlaces[] = array(
+            'url'    => $url,
+            'titulo' => $titulo,
+        );
+        update_option( CITAMEIA_LLMS_ENLACES_OPTION, $enlaces );
+    }
+    wp_safe_redirect( admin_url( 'admin.php?page=citameia-llms' ) );
+    exit;
+}
+
+add_action( 'admin_post_geo_radar_llms_quitar_enlace', 'geo_radar_llms_quitar_enlace' );
+function geo_radar_llms_quitar_enlace() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verificación del nonce en la línea de abajo.
+    if ( !current_user_can( 'manage_options' ) || !isset( $_GET['_wpnonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'geo_radar_llms_quitar_enlace' ) ) {
+        wp_die( esc_html__( 'No autorizado', 'citameia' ) );
+    }
+    $indice = ( isset( $_GET['indice'] ) ? absint( wp_unslash( $_GET['indice'] ) ) : -1 );
+    $enlaces = citameia_get_llms_enlaces_manuales();
+    if ( isset( $enlaces[$indice] ) ) {
+        unset($enlaces[$indice]);
+        update_option( CITAMEIA_LLMS_ENLACES_OPTION, array_values( $enlaces ) );
+    }
+    wp_safe_redirect( admin_url( 'admin.php?page=citameia-llms' ) );
+    exit;
+}
+
 function geo_radar_render_llms_page() {
     $s = geo_radar_get_settings();
     $path = trailingslashit( ABSPATH ) . 'llms.txt';
@@ -4331,7 +4414,7 @@ function geo_radar_render_llms_page() {
 			</div>
 
 			<div class="citameia-step-card">
-				<div class="citameia-step-head"><span class="citameia-step-num">3</span><h2><?php 
+				<div class="citameia-step-head"><span class="citameia-step-num">4</span><h2><?php 
     esc_html_e( 'Vista previa del contenido actual', 'citameia' );
     ?></h2></div>
 				<pre class="geo-radar-code"><?php 
@@ -4349,6 +4432,79 @@ function geo_radar_render_llms_page() {
 				</div>
 			</div>
 		</form>
+
+		<div class="citameia-step-card">
+			<div class="citameia-step-head"><span class="citameia-step-num">3</span><h2><?php 
+    esc_html_e( 'Enlaces adicionales', 'citameia' );
+    ?></h2></div>
+			<p class="description"><?php 
+    esc_html_e( 'Para cualquier página que el contenido automático no incluya — una página externa, o algo que no sea post, página, ni producto.', 'citameia' );
+    ?></p>
+
+			<?php 
+    $enlaces_actuales = citameia_get_llms_enlaces_manuales();
+    ?>
+			<?php 
+    if ( !empty( $enlaces_actuales ) ) {
+        ?>
+				<ul style="margin-bottom:16px;">
+					<?php 
+        foreach ( $enlaces_actuales as $indice_enlace => $enlace ) {
+            ?>
+						<li style="margin-bottom:6px;">
+							<a href="<?php 
+            echo esc_url( $enlace['url'] );
+            ?>" target="_blank" rel="noopener"><?php 
+            echo esc_html( ( !empty( $enlace['titulo'] ) ? $enlace['titulo'] : $enlace['url'] ) );
+            ?></a>
+							&nbsp;—&nbsp;
+							<a href="<?php 
+            echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=geo_radar_llms_quitar_enlace&indice=' . $indice_enlace ), 'geo_radar_llms_quitar_enlace' ) );
+            ?>" style="color:#B3261E;" onclick="return confirm('<?php 
+            echo esc_js( __( '¿Quitar este enlace del llms.txt?', 'citameia' ) );
+            ?>');"><?php 
+            esc_html_e( 'Quitar', 'citameia' );
+            ?></a>
+						</li>
+					<?php 
+        }
+        ?>
+				</ul>
+			<?php 
+    }
+    ?>
+
+			<form method="post" action="<?php 
+    echo esc_url( admin_url( 'admin-post.php' ) );
+    ?>">
+				<input type="hidden" name="action" value="geo_radar_llms_agregar_enlace">
+				<?php 
+    wp_nonce_field( 'geo_radar_llms_agregar_enlace', 'geo_radar_llms_enlace_nonce' );
+    ?>
+				<table class="form-table">
+					<tr>
+						<th><label for="llms_enlace_url"><?php 
+    esc_html_e( 'URL', 'citameia' );
+    ?></label></th>
+						<td><input type="url" id="llms_enlace_url" name="llms_enlace_url" class="regular-text" placeholder="https://..." required></td>
+					</tr>
+					<tr>
+						<th><label for="llms_enlace_titulo"><?php 
+    esc_html_e( 'Título (opcional)', 'citameia' );
+    ?></label></th>
+						<td><input type="text" id="llms_enlace_titulo" name="llms_enlace_titulo" class="regular-text"></td>
+					</tr>
+				</table>
+				<?php 
+    submit_button(
+        __( 'Añadir enlace', 'citameia' ),
+        'secondary',
+        'submit',
+        false
+    );
+    ?>
+			</form>
+		</div>
 	</div>
 	<?php 
 }

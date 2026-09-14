@@ -3023,3 +3023,31 @@ msgstr "Real AI visits to this product: available in CítameIA Pro."
 
 msgid "Mencionado en %1$d de %2$d prueba(s) manual(es)."
 msgstr "Mentioned in %1$d of %2$d manual test(s)."
+
+msgid "Productos"
+msgstr "Products"
+
+msgid "Enlaces adicionales"
+msgstr "Additional links"
+
+msgid ""
+"Para cualquier página que el contenido automático no incluya — una página "
+"externa, o algo que no sea post, página, ni producto."
+msgstr ""
+"For any page the automatic content doesn't include — an external page, or "
+"something that isn't a post, page, or product."
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Título (opcional)"
+msgstr "Title (optional)"
+
+msgid "Añadir enlace"
+msgstr "Add link"
+
+msgid "¿Quitar este enlace del llms.txt?"
+msgstr "Remove this link from llms.txt?"
+
+msgid "Quitar"
+msgstr "Remove"
