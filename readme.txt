@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.56.0
+Stable tag: 1.57.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,14 @@ Your data and settings are not deleted. Pro-only features (AI bot monitoring, au
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.57.0 =
+* La sección "Productos" del llms.txt ahora prioriza los productos
+  más vendidos (WooCommerce ya lleva ese conteo automáticamente), en
+  vez de solo los primeros 20 en orden alfabético — que en tiendas
+  grandes no tenían ninguna relación con qué tan importante es cada
+  producto. Si hay menos de 20 con ventas registradas, se completa
+  con el resto en orden alfabético.
 
 = 1.56.0 =
 * Nuevo: en llms.txt, ahora puedes agregar enlaces a mano (URL +

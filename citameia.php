@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.56.0
+ * Version: 1.57.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.56.0' );
+define( 'CITAMEIA_VERSION', '1.57.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -4223,13 +4223,34 @@ function geo_radar_build_llms_content() {
     // productos de WooCommerce — un producto nunca aparecía en el
     // llms.txt sin importar cuál fuera. Se agrega como su propia sección.
     if ( class_exists( 'WooCommerce' ) ) {
+        // Los más vendidos primero — WooCommerce ya lleva ese conteo solo
+        // (meta 'total_sales'), así que no depende de que el usuario marque
+        // nada a mano. Con el orden alfabético que había antes, los
+        // primeros 20 por alfabeto no tenían ninguna relación con qué tan
+        // importantes son de verdad esos productos.
         $productos_llms = get_posts( array(
             'post_type'   => 'product',
             'post_status' => 'publish',
             'numberposts' => 20,
-            'orderby'     => 'title',
-            'order'       => 'ASC',
+            'meta_key'    => 'total_sales',
+            'orderby'     => 'meta_value_num',
+            'order'       => 'DESC',
         ) );
+        // Respaldo: si hay menos de 20 con ventas registradas (tienda nueva,
+        // o productos sin ese meta), se completa con el resto en orden
+        // alfabético, sin repetir los que ya entraron por ventas.
+        if ( count( $productos_llms ) < 20 ) {
+            $ids_ya_incluidos = wp_list_pluck( $productos_llms, 'ID' );
+            $relleno = get_posts( array(
+                'post_type'    => 'product',
+                'post_status'  => 'publish',
+                'numberposts'  => 20 - count( $productos_llms ),
+                'orderby'      => 'title',
+                'order'        => 'ASC',
+                'post__not_in' => $ids_ya_incluidos,
+            ) );
+            $productos_llms = array_merge( $productos_llms, $relleno );
+        }
         if ( !empty( $productos_llms ) ) {
             $lines[] = '';
             $lines[] = '## ' . __( 'Productos', 'citameia' );
