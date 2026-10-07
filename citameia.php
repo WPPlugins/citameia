@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.57.0
+ * Version: 1.58.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.57.0' );
+define( 'CITAMEIA_VERSION', '1.58.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -202,11 +202,14 @@ function citameia_render_pro_page() {
         __( 'Score de citabilidad (número actual)', 'citameia' ),
         __( 'Open Graph / Twitter Card', 'citameia' ),
         __( 'Presencia externa (checklist)', 'citameia' ),
-        __( 'Pruebas en IA: 4 preguntas fijas, registro simple', 'citameia' )
+        __( 'Pruebas en IA: 4 preguntas fijas, registro simple', 'citameia' ),
+        __( 'IndexNow: avisa a Bing y otros buscadores al publicar', 'citameia' )
     );
     $features_pro = array(
         __( 'Todo lo de la versión gratis', 'citameia' ),
         __( 'Monitoreo de bots de IA (historial completo)', 'citameia' ),
+        __( 'Bots clasificados: demanda en vivo, índice y entrenamiento, con diagnósticos', 'citameia' ),
+        __( 'IndexNow: historial con verificación de visita y aviso de todo el sitio', 'citameia' ),
         __( 'Reportes: PDF, correo semanal automático, badge SVG', 'citameia' ),
         __( 'Historial y gráfica de tendencia del score', 'citameia' ),
         __( 'Grupos de FAQ ilimitados', 'citameia' ),
@@ -588,6 +591,7 @@ function geo_radar_deactivate() {
     flush_rewrite_rules();
     wp_clear_scheduled_hook( 'citameia_prune_crawler_log' );
     wp_clear_scheduled_hook( 'citameia_weekly_score_snapshot' );
+    wp_clear_scheduled_hook( 'citameia_indexnow_procesar' );
 }
 
 register_deactivation_hook( __FILE__, 'geo_radar_deactivate' );
@@ -804,6 +808,14 @@ function geo_radar_admin_menu() {
         'manage_options',
         'citameia-llms',
         'geo_radar_render_llms_page'
+    );
+    add_submenu_page(
+        'citameia',
+        'IndexNow',
+        'IndexNow',
+        'manage_options',
+        'citameia-indexnow',
+        'citameia_render_indexnow_page'
     );
     add_submenu_page(
         'citameia',
@@ -1039,6 +1051,40 @@ function citameia_ai_bot_list() {
         'meta-externalagent' => 'Meta-ExternalAgent (Meta AI)',
         'youbot'             => 'YouBot (You.com)',
     );
+}
+
+/**
+ * Bots que solo se registran en el Monitoreo de IA, sin sumarse al
+ * chequeo de robots.txt del Panel. Se separan de citameia_ai_bot_list()
+ * a propósito: esa lista alimenta el score, y si alguien bloquea por
+ * decisión propia a un bot de entrenamiento (Bytespider, por ejemplo),
+ * no debería bajarle puntos. Aquí solo interesa saber si visitan.
+ *
+ * Ojo con el orden al agregar nuevos: la detección compara texto dentro
+ * del User-Agent y se queda con la primera coincidencia, así que ninguna
+ * clave debe estar contenida dentro de otra.
+ */
+function citameia_ai_bot_list_extra() {
+    return array(
+        'claude-searchbot'     => 'Claude-SearchBot (Anthropic)',
+        'claude-user'          => 'Claude-User (Anthropic)',
+        'perplexity-user'      => 'Perplexity-User',
+        'mistralai-user'       => 'MistralAI-User (Mistral)',
+        'duckassistbot'        => 'DuckAssistBot (DuckDuckGo)',
+        'meta-externalfetcher' => 'Meta-ExternalFetcher (Meta AI)',
+        'applebot'             => 'Applebot (Apple)',
+        'amazonbot'            => 'Amazonbot (Amazon)',
+        'bytespider'           => 'Bytespider (ByteDance)',
+    );
+}
+
+/**
+ * Todos los bots que se registran (lista del score + extras), con su
+ * nombre legible. Es la que se usa para detectar visitas y para mostrar
+ * nombres en pantallas, reportes y correos.
+ */
+function citameia_ai_bot_labels() {
+    return array_merge( citameia_ai_bot_list(), citameia_ai_bot_list_extra() );
 }
 
 /**
@@ -1355,6 +1401,7 @@ function citameia_render_crawlers_page() {
             __( 'Ve qué bots de IA visitan tu sitio de verdad, no solo si tienen permiso', 'citameia' ),
             __( 'Historial de actividad reciente, con filtro de escaneos de vulnerabilidad', 'citameia' ),
             __( 'Resumen de los últimos 30 días por motor de IA', 'citameia' ),
+            __( 'Visitas clasificadas: demanda en vivo, índice de búsqueda y entrenamiento', 'citameia' ),
             __( 'Visitas humanas reales referidas desde ChatGPT, Perplexity, Gemini, Claude, Copilot y más', 'citameia' )
         ) );
         ?>
@@ -2132,6 +2179,7 @@ function citameia_render_admin_header(  $active_slug  ) {
         'citameia-reportes'  => __( 'Reportes', 'citameia' ),
         'citameia-compartir' => __( 'Compartir', 'citameia' ),
         'citameia-llms'      => __( 'llms.txt', 'citameia' ),
+        'citameia-indexnow'  => 'IndexNow',
     );
     ?>
 	<div class="citameia-admin-header">
@@ -7080,3 +7128,10 @@ function citameia_render_metabox_visibilidad_ia(  $post  ) {
 	</div>
 	<?php 
 }
+
+/**
+ * IndexNow vive en su propio archivo para no seguir creciendo este.
+ * Se carga al final, cuando ya existen las funciones compartidas que usa
+ * (encabezado del admin, candados Pro, páginas de utilidad).
+ */
+require_once CITAMEIA_PATH . 'includes/citameia-indexnow.php';

@@ -1,12 +1,13 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: CítameIA 1.34.2\n"
+"Project-Id-Version: CítameIA 1.58.0\n"
 "Report-Msgid-Bugs-To: ventas@citameia.com\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "Panel"
 msgstr "Panel"
@@ -3051,3 +3052,406 @@ msgstr "Remove this link from llms.txt?"
 
 msgid "Quitar"
 msgstr "Remove"
+
+msgid "IndexNow: avisa a Bing y otros buscadores al publicar"
+msgstr "IndexNow: notifies Bing and other search engines when you publish"
+
+msgid ""
+"Bots clasificados: demanda en vivo, índice y entrenamiento, con diagnósticos"
+msgstr ""
+"Classified bots: live demand, search index and training, with diagnostics"
+
+msgid ""
+"IndexNow: historial con verificación de visita y aviso de todo el sitio"
+msgstr "IndexNow: history with visit verification and whole-site notification"
+
+msgid "Demanda en vivo"
+msgstr "Live demand"
+
+msgid "Personas preguntándole a una IA ahora"
+msgstr "People asking an AI right now"
+
+msgid "Índice de búsqueda"
+msgstr "Search index"
+
+msgid "Te pueden mostrar en resultados de IA"
+msgstr "You can be shown in AI results"
+
+msgid "Entrenamiento"
+msgstr "Training"
+
+msgid "Modelos futuros, no traen visitas hoy"
+msgstr "Future models, no visits today"
+
+msgid ""
+"Una IA entró %1$s vez a tu sitio para responderle a alguien en ese momento. "
+"La página consultada fue %2$s: revisa que su información (precios, horarios,"
+" disponibilidad) esté al día, porque es lo que la IA le está diciendo a esa "
+"persona."
+msgid_plural ""
+"Una IA entró %1$s veces a tu sitio para responderle a alguien en ese "
+"momento. La página más consultada así fue %2$s: revisa que su información "
+"(precios, horarios, disponibilidad) esté al día, porque es lo que la IA le "
+"está diciendo a esa persona."
+msgstr[0] ""
+"An AI visited your site %1$s time to answer someone right then. The page it "
+"read was %2$s: make sure its information (prices, hours, availability) is up"
+" to date, because that's what the AI is telling that person."
+msgstr[1] ""
+"An AI visited your site %1$s times to answer someone right then. The most-"
+"read page this way was %2$s: make sure its information (prices, hours, "
+"availability) is up to date, because that's what the AI is telling that "
+"person."
+
+msgid ""
+"Hay actividad de bots, pero ninguna de buscadores de IA (OAI-SearchBot, "
+"PerplexityBot, Claude-SearchBot). Tu robots.txt no los bloquea, así que "
+"revisa si un firewall, Cloudflare o un plugin de seguridad los está "
+"frenando: sin estas visitas no puedes aparecer en la búsqueda de ChatGPT ni "
+"de Perplexity."
+msgstr ""
+"There is bot activity, but none from AI search engines (OAI-SearchBot, "
+"PerplexityBot, Claude-SearchBot). Your robots.txt doesn't block them, so "
+"check whether a firewall, Cloudflare or a security plugin is stopping them: "
+"without these visits you can't show up in ChatGPT or Perplexity search."
+
+msgid ""
+"Hay actividad de bots, pero ninguna de buscadores de IA, y tu robots.txt "
+"está bloqueando a: %s. Sin estas visitas no puedes aparecer en la búsqueda "
+"de ChatGPT ni de Perplexity."
+msgstr ""
+"There is bot activity, but none from AI search engines, and your robots.txt "
+"is blocking: %s. Without these visits you can't show up in ChatGPT or "
+"Perplexity search."
+
+msgid ""
+"La mayoría de las visitas son de entrenamiento. No es malo: ayuda a que los "
+"modelos futuros conozcan tu negocio. Pero no trae clientes hoy; lo que "
+"acerca visitas reales son los otros dos grupos, y ahí ayuda tener contenido "
+"que responda directo las preguntas de tus clientes (revísalo en \"Pruebas en"
+" IA\")."
+msgstr ""
+"Most visits are from training bots. That's not bad: it helps future models "
+"learn about your business. But it doesn't bring customers today; real visits"
+" come from the other two groups, and content that directly answers your "
+"customers' questions helps there (check it in \"Pruebas en IA\")."
+
+msgid ""
+"Visitas clasificadas: demanda en vivo, índice de búsqueda y entrenamiento"
+msgstr "Classified visits: live demand, search index and training"
+
+msgid "Qué tipo de visitas son (últimos 30 días)"
+msgstr "What kind of visits these are (last 30 days)"
+
+msgid ""
+"No todas las visitas de bots valen lo mismo. La demanda en vivo es una "
+"persona preguntándole algo a la IA en ese momento; el índice es la IA "
+"armando su buscador; el entrenamiento es texto para modelos futuros."
+msgstr ""
+"Not all bot visits are worth the same. Live demand is a person asking an AI "
+"something right now; the index is the AI building its search engine; "
+"training is text for future models."
+
+msgid "Resumen por bot (últimos 30 días)"
+msgstr "Summary by bot (last 30 days)"
+
+msgid "Aceptado"
+msgstr "Accepted"
+
+msgid "Aceptado (validando la llave)"
+msgstr "Accepted (validating the key)"
+
+msgid "Petición con formato inválido"
+msgstr "Invalid request format"
+
+msgid "La llave no se pudo validar"
+msgstr "The key could not be validated"
+
+msgid "Las URLs no coinciden con el dominio o la llave"
+msgstr "The URLs don't match the domain or the key"
+
+msgid "Demasiados avisos seguidos; se reintenta en una hora"
+msgstr "Too many notifications in a row; retrying in one hour"
+
+msgid "Sin conexión con el servicio"
+msgstr "No connection to the service"
+
+msgid "Respuesta inesperada (%d)"
+msgstr "Unexpected response (%d)"
+
+msgid "Últimos avisos y verificación"
+msgstr "Latest notifications and verification"
+
+msgid ""
+"Para cada página avisada, CítameIA espera la siguiente visita de Bingbot y "
+"te dice cuánto tardó. Así compruebas que el aviso sirvió, en vez de solo "
+"confiar en que se mandó."
+msgstr ""
+"For each notified page, CítameIA waits for Bingbot's next visit and tells "
+"you how long it took. That way you can confirm the notification worked, "
+"instead of just trusting it was sent."
+
+msgid "Tiempo típico entre aviso y visita"
+msgstr "Typical time between notification and visit"
+
+msgid "Avisos con visita confirmada"
+msgstr "Notifications with a confirmed visit"
+
+msgid ""
+"Todavía no hay avisos. Aparecerán aquí en cuanto publiques o actualices una "
+"página con IndexNow activo."
+msgstr ""
+"No notifications yet. They'll show up here as soon as you publish or update "
+"a page with IndexNow on."
+
+msgid "Primera visita después"
+msgstr "First visit after"
+
+msgid "Todo el sitio (%s URLs)"
+msgstr "Whole site (%s URLs)"
+
+msgid "Bingbot · %s"
+msgstr "Bingbot · %s"
+
+msgid "Sin visita en 7 días"
+msgstr "No visit in 7 days"
+
+msgid "Esperando"
+msgstr "Waiting"
+
+msgid ""
+"Si usas un plugin de caché de página completa, algunas visitas de bots "
+"pueden no registrarse, porque la caché responde antes de que WordPress se "
+"entere."
+msgstr ""
+"If you use a full-page cache plugin, some bot visits may not be recorded, "
+"because the cache responds before WordPress finds out."
+
+msgid "Avisar de todo el sitio"
+msgstr "Notify the whole site"
+
+msgid ""
+"Útil la primera vez que activas IndexNow, o después de cambios grandes. Se "
+"puede usar una vez al día: avisar de todo seguido sin cambios reales es lo "
+"que los buscadores consideran abuso."
+msgstr ""
+"Useful the first time you turn on IndexNow, or after big changes. It can be "
+"used once a day: notifying everything repeatedly without real changes is "
+"what search engines consider abuse."
+
+msgid "Ya avisaste de todo el sitio hoy. Podrás hacerlo de nuevo en %s."
+msgstr "You already notified the whole site today. You can do it again in %s."
+
+msgid ""
+"Los buscadores pasan a revisar tu sitio cuando les toca, a veces días o "
+"semanas después de que publicas algo. IndexNow les avisa en el momento. "
+"Importa para la IA porque ChatGPT, cuando busca en internet, se apoya en "
+"buena parte en el índice de Bing: si Bing se entera antes de tu página "
+"nueva, la IA también puede encontrarla antes."
+msgstr ""
+"Search engines come back to check your site whenever they get around to it, "
+"sometimes days or weeks after you publish something. IndexNow tells them "
+"right away. It matters for AI because ChatGPT relies largely on Bing's index"
+" when it searches the web: if Bing learns about your new page sooner, AI can"
+" find it sooner too."
+
+msgid "Configuración guardada."
+msgstr "Settings saved."
+
+msgid "Llave nueva generada y verificada."
+msgstr "New key generated and verified."
+
+msgid "La llave responde correctamente."
+msgstr "The key responds correctly."
+
+msgid "La llave no respondió desde afuera. Revisa la sección \"Llave\" más abajo."
+msgstr "The key didn't respond from outside. Check the \"Key\" section below."
+
+msgid "Aviso de prueba enviado: IndexNow aceptó tu página de inicio."
+msgstr "Test notification sent: IndexNow accepted your homepage."
+
+msgid ""
+"Ya avisaste de tu página de inicio hace menos de 10 minutos. Espera un poco "
+"antes de repetirlo."
+msgstr ""
+"You already notified your homepage less than 10 minutes ago. Wait a bit "
+"before repeating it."
+
+msgid "No se envió el aviso: revisa los mensajes de esta pantalla."
+msgstr "The notification wasn't sent: check the messages on this screen."
+
+msgid "El aviso de prueba no se aceptó: %s."
+msgstr "The test notification wasn't accepted: %s."
+
+msgid "Listo: se avisó de %s URLs de tu sitio."
+msgstr "Done: %s URLs from your site were notified."
+
+msgid "Ya avisaste de todo el sitio en las últimas 24 horas."
+msgstr "You already notified the whole site in the last 24 hours."
+
+msgid "El aviso no se aceptó: %s."
+msgstr "The notification wasn't accepted: %s."
+
+msgid ""
+"Tu sitio tiene activado \"Disuadir a los motores de búsqueda de indexar este"
+" sitio\" (Ajustes → Lectura). Mientras siga así, CítameIA no manda avisos de"
+" IndexNow: sería pedirles que vengan a algo que les estás pidiendo no "
+"indexar."
+msgstr ""
+"Your site has \"Discourage search engines from indexing this site\" turned "
+"on (Settings → Reading). While that stays on, CítameIA doesn't send IndexNow"
+" notifications: it would be asking them to come to something you're asking "
+"them not to index."
+
+msgid "Ya hay IndexNow activo en este sitio con: %s."
+msgstr "IndexNow is already active on this site through: %s."
+
+msgid ""
+"Elegiste enviar avisos de todas formas, así que cada página se avisará dos "
+"veces."
+msgstr ""
+"You chose to send notifications anyway, so every page will be notified "
+"twice."
+
+msgid ""
+"CítameIA pausa sus avisos para no mandar cada página dos veces. Tu sitio ya "
+"está avisando; no necesitas hacer nada."
+msgstr ""
+"CítameIA pauses its notifications so each page isn't sent twice. Your site "
+"is already notifying; you don't need to do anything."
+
+msgid "Avisos automáticos"
+msgstr "Automatic notifications"
+
+msgid "Avisar a los buscadores cada vez que publique o actualice una página"
+msgstr "Notify search engines every time I publish or update a page"
+
+msgid "Enviar avisos aunque otro plugin ya lo haga (no recomendado)"
+msgstr ""
+"Send notifications even if another plugin already does (not recommended)"
+
+msgid ""
+"Solo se avisa de contenido público: entradas, páginas y productos "
+"publicados. Se excluyen borradores, contenido privado o con contraseña, "
+"páginas marcadas como noindex en Yoast o Rank Math, y páginas de utilidad "
+"como carrito o checkout."
+msgstr ""
+"Only public content is notified: published posts, pages and products. "
+"Drafts, private or password-protected content, pages set to noindex in Yoast"
+" or Rank Math, and utility pages like cart or checkout are excluded."
+
+msgid ""
+"Qué se envía: solo la dirección (URL) de cada página, junto con tu dominio y"
+" la llave de abajo, al servicio api.indexnow.org, que la comparte con Bing, "
+"Yandex, Naver, Seznam y Yep. No se envía ningún dato de tus visitantes ni de"
+" tus clientes. Google no participa en IndexNow."
+msgstr ""
+"What is sent: only the address (URL) of each page, along with your domain "
+"and the key below, to the api.indexnow.org service, which shares it with "
+"Bing, Yandex, Naver, Seznam and Yep. No data about your visitors or "
+"customers is sent. Google doesn't participate in IndexNow."
+
+msgid "Términos de IndexNow"
+msgstr "IndexNow terms"
+
+msgid "Guardar"
+msgstr "Save"
+
+msgid "Verificada"
+msgstr "Verified"
+
+msgid "No responde"
+msgstr "Not responding"
+
+msgid "Sin revisar"
+msgstr "Not checked"
+
+msgid "Llave"
+msgstr "Key"
+
+msgid "Páginas avisadas en total"
+msgstr "Pages notified in total"
+
+msgid "Aún no"
+msgstr "Not yet"
+
+msgid "Hace %s"
+msgstr "%s ago"
+
+msgid "Último aviso"
+msgstr "Last notification"
+
+msgid "Último aviso: %s"
+msgstr "Last notification: %s"
+
+msgid ""
+"IndexNow pidió bajar el ritmo. Los avisos pendientes se reanudan solos en "
+"%s."
+msgstr ""
+"IndexNow asked to slow down. Pending notifications resume on their own in "
+"%s."
+
+msgid ""
+"%s página(s) en espera de avisarse. Se mandan en segundo plano, normalmente "
+"en un par de minutos."
+msgstr ""
+"%s page(s) waiting to be notified. They're sent in the background, usually "
+"within a couple of minutes."
+
+msgid "Tu llave:"
+msgstr "Your key:"
+
+msgid ""
+"Los buscadores necesitan poder abrir ese enlace y ver la llave. Si no "
+"responde, lo más común es un plugin de caché o de seguridad bloqueando "
+"archivos .txt, o una regla del hosting. Ábrelo en una ventana privada: si "
+"ves una página de error en vez de la llave, purga la caché y vuelve a "
+"revisar."
+msgstr ""
+"Search engines need to be able to open that link and see the key. If it "
+"doesn't respond, the most common cause is a cache or security plugin "
+"blocking .txt files, or a hosting rule. Open it in a private window: if you "
+"see an error page instead of the key, purge the cache and check again."
+
+msgid "Volver a revisar la llave"
+msgstr "Check the key again"
+
+msgid "Enviar aviso de prueba (página de inicio)"
+msgstr "Send test notification (homepage)"
+
+msgid "¿Generar una llave nueva? La anterior deja de funcionar."
+msgstr "Generate a new key? The previous one will stop working."
+
+msgid "Generar llave nueva"
+msgstr "Generate new key"
+
+msgid "Historial con verificación"
+msgstr "History with verification"
+
+msgid ""
+"Ve cada aviso enviado y cuánto tardó Bingbot en llegar a esa página después,"
+" además de avisar de todo tu sitio de una sola vez."
+msgstr ""
+"See every notification sent and how long Bingbot took to reach that page "
+"afterwards, and notify your whole site at once."
+
+msgid "Lo que IndexNow sí y no hace"
+msgstr "What IndexNow does and doesn't do"
+
+msgid ""
+"Sí: acorta el tiempo entre que publicas algo y que Bing (y con él, la "
+"búsqueda de ChatGPT y Copilot) lo lee."
+msgstr ""
+"Does: shortens the time between publishing something and Bing (and with it, "
+"ChatGPT and Copilot search) reading it."
+
+msgid ""
+"No: Google no participa en IndexNow, así que para Google no cambia nada; ahí"
+" sigue contando tu sitemap. Y avisar no garantiza que una IA te cite: solo "
+"hace que te lean antes. Que te recomienden depende de tu contenido, que es "
+"lo que cubre el resto de CítameIA."
+msgstr ""
+"Doesn't: Google doesn't participate in IndexNow, so nothing changes for "
+"Google; your sitemap still covers it. And notifying doesn't guarantee an AI "
+"will cite you: it only gets you read sooner. Being recommended depends on "
+"your content, which is what the rest of CítameIA covers."

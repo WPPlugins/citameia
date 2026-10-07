@@ -534,3 +534,27 @@
 .citameia-pro-footnote{
 	text-align:center;color:var(--muted);font-size:12px;max-width:720px;margin:0 auto;
 }
+
+/* ---------- clasificación de bots por intención (1.58.0) ---------- */
+.citameia-grupos-grid{ display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 12px; }
+.citameia-grupo-card{ border-radius:10px;padding:14px 16px;border:1px solid var(--line); }
+.citameia-grupo-card.citameia-grupo-en-vivo{ background:#E1F5EE;border-color:#9FE1CB; }
+.citameia-grupo-card.citameia-grupo-indice{ background:#EEEDFE;border-color:#CECBF6; }
+.citameia-grupo-card.citameia-grupo-entrenamiento{ background:#F1EFE8;border-color:#D3D1C7; }
+.citameia-grupo-nombre{ font-family:'Poppins',sans-serif;font-size:12.5px;font-weight:600; }
+.citameia-grupo-num{ font-family:'Poppins',sans-serif;font-size:28px;font-weight:700;line-height:1.15;margin:4px 0 2px; }
+.citameia-grupo-desc{ font-size:12px; }
+.citameia-grupo-en-vivo .citameia-grupo-nombre,.citameia-grupo-en-vivo .citameia-grupo-desc{ color:#0F6E56; }
+.citameia-grupo-en-vivo .citameia-grupo-num{ color:#085041; }
+.citameia-grupo-indice .citameia-grupo-nombre,.citameia-grupo-indice .citameia-grupo-desc{ color:#534AB7; }
+.citameia-grupo-indice .citameia-grupo-num{ color:#3C3489; }
+.citameia-grupo-entrenamiento .citameia-grupo-nombre,.citameia-grupo-entrenamiento .citameia-grupo-desc{ color:#5F5E5A; }
+.citameia-grupo-entrenamiento .citameia-grupo-num{ color:#444441; }
+.citameia-grupo-barra{ display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bg-alt); }
+.citameia-grupo-barra span{ display:block;height:100%; }
+.citameia-grupo-chip{ display:inline-block;font-size:11px;font-weight:600;line-height:1.5;padding:1px 8px;border-radius:10px;vertical-align:middle;white-space:nowrap; }
+.citameia-grupo-chip.citameia-grupo-en-vivo{ background:#E1F5EE;color:#085041; }
+.citameia-grupo-chip.citameia-grupo-indice{ background:#EEEDFE;color:#3C3489; }
+.citameia-grupo-chip.citameia-grupo-entrenamiento{ background:#F1EFE8;color:#444441; }
+.citameia-grupos-linea{ display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0; }
+.citameia-grupos-linea .citameia-grupo-chip{ font-size:12px;padding:4px 10px; }
