@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.58.0
+Stable tag: 1.59.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,33 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 
 == Changelog ==
 
+= 1.59.1 =
+* Nueva pestaña "Listo para agentes". El resto del plugin prepara tu
+  sitio para la IA que lee (rastreadores que extraen datos y te citan);
+  esta pantalla lo prepara para la IA que actúa: agentes como Muse, de
+  Meta, que abren tu sitio en un navegador real e intentan completar una
+  tarea. Esos agentes no leen el JSON-LD, porque el schema no aparece en
+  el árbol de accesibilidad del navegador: leen la página como la lee un
+  lector de pantalla.
+* Ocho revisiones sobre el HTML de tus propias páginas: campos de
+  formulario sin etiqueta, imágenes sin texto alternativo, botones de
+  icono sin nombre accesible, datos críticos dentro de acordeones
+  cerrados, enlaces tipo "ver más", precios que solo existen dentro de
+  una imagen, estructura de encabezados y disponibilidad comunicada solo
+  con color. Son reglas deterministas: una etiqueta existe o no existe.
+* El diagnóstico completo es gratis, con el detalle de cada hallazgo y
+  el elemento exacto. La versión gratuita además escribe el texto
+  alternativo de 10 imágenes en tu biblioteca de medios.
+* Pro arregla el resto: texto alternativo sin límite, etiquetas en los
+  campos de Contact Form 7 y del checkout de WooCommerce, enlaces de
+  "seguir leyendo" con el título de la entrada, disponibilidad siempre
+  con texto, revisión asistida para nombrar los botones de icono, y
+  reanálisis semanal.
+* Todos los arreglos cambian el HTML en el servidor, nunca con
+  JavaScript en el navegador: un parche en el navegador no le sirve a un
+  agente que no ejecuta scripts.
+* El SDK de Freemius se mantiene en su última versión.
+
 = 1.58.0 =
 * Nueva pestaña "IndexNow" (gratis, opcional y apagada por defecto): al
   publicar o actualizar una entrada, página o producto, avisa a Bing y
@@ -118,7 +145,6 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
   al chequeo de robots.txt del score, para no restar puntos a quien
   bloquee alguno por decisión propia.
 * readme: nueva sección "External services" que documenta IndexNow.
-* Actualizado el SDK de Freemius a la última versión.
 
 = 1.57.0 =
 * La sección "Productos" del llms.txt ahora prioriza los productos

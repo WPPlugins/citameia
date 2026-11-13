@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.58.0
+ * Version: 1.59.1
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.58.0' );
+define( 'CITAMEIA_VERSION', '1.59.1' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -819,6 +819,14 @@ function geo_radar_admin_menu() {
     );
     add_submenu_page(
         'citameia',
+        __( 'Listo para agentes', 'citameia' ),
+        __( 'Listo para agentes', 'citameia' ),
+        'manage_options',
+        'citameia-agentes',
+        'citameia_render_agentes_page'
+    );
+    add_submenu_page(
+        'citameia',
         __( 'Validar schema', 'citameia' ),
         __( 'Validar schema', 'citameia' ),
         'manage_options',
@@ -1279,7 +1287,10 @@ function citameia_do_weekly_score_snapshot() {
     // El historial se sigue registrando aunque el sitio no tenga Pro, para que
     // no empiece de cero el día que se active la licencia. El correo semanal
     // en sí (que es el feature de venta) solo se manda con Pro activo.
-    if ( citameia_is_pro() ) {
+    // function_exists() porque en el build gratuito Freemius elimina esta
+    // función, y citameia_is_pro() puede devolver true ahí si alguien define
+    // CITAMEIA_FORCE_PRO para hacer pruebas.
+    if ( citameia_is_pro() && function_exists( 'citameia_send_weekly_email' ) ) {
         citameia_send_weekly_email( $audit['score'], $history );
     }
 }
@@ -2180,6 +2191,7 @@ function citameia_render_admin_header(  $active_slug  ) {
         'citameia-compartir' => __( 'Compartir', 'citameia' ),
         'citameia-llms'      => __( 'llms.txt', 'citameia' ),
         'citameia-indexnow'  => 'IndexNow',
+        'citameia-agentes'   => __( 'Listo para agentes', 'citameia' ),
     );
     ?>
 	<div class="citameia-admin-header">
@@ -7080,7 +7092,7 @@ function citameia_render_metabox_visibilidad_ia(  $post  ) {
 		</p>
 
 		<?php 
-    if ( citameia_is_pro() ) {
+    if ( citameia_is_pro() && function_exists( 'citameia_get_ai_referral_visitas_producto' ) ) {
         ?>
 			<div style="border-top:1px solid #eee;padding-top:10px;margin-bottom:10px;">
 				<p style="margin:0;font-size:20px;font-weight:600;"><?php 
@@ -7135,3 +7147,9 @@ function citameia_render_metabox_visibilidad_ia(  $post  ) {
  * (encabezado del admin, candados Pro, páginas de utilidad).
  */
 require_once CITAMEIA_PATH . 'includes/citameia-indexnow.php';
+/**
+ * "Listo para agentes" también vive aparte. Se carga al final por la
+ * misma razón que IndexNow: usa el encabezado del admin, los candados
+ * Pro y citameia_is_pro(), que se definen arriba en este archivo.
+ */
+require_once CITAMEIA_PATH . 'includes/citameia-agentes.php';
