@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.59.1
+ * Version: 1.59.2
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -55,7 +55,7 @@ if ( !defined( 'ABSPATH' ) ) {
  * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
  * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
  */
-define( 'CITAMEIA_VERSION', '1.59.1' );
+define( 'CITAMEIA_VERSION', '1.59.2' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por

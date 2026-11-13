@@ -79,7 +79,8 @@ function citameia_agentes_vista_principal() {
 	$aviso_analizado = isset( $_GET['analizado'] );
 	$aviso_paginas   = isset( $_GET['paginas'] ) ? absint( $_GET['paginas'] ) : 0;
 	$aviso_alt       = isset( $_GET['alt'] ) ? absint( $_GET['alt'] ) : -1;
-	$aviso_saltadas  = isset( $_GET['saltadas'] ) ? absint( $_GET['saltadas'] ) : 0;
+	$aviso_sinnom    = isset( $_GET['sinnom'] ) ? absint( $_GET['sinnom'] ) : 0;
+	$aviso_fuera     = isset( $_GET['fuera'] ) ? absint( $_GET['fuera'] ) : 0;
 	$aviso_nombres   = isset( $_GET['nombres'] ) ? absint( $_GET['nombres'] ) : -1;
 	$aviso_guardado  = isset( $_GET['guardado'] );
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -90,33 +91,64 @@ function citameia_agentes_vista_principal() {
 		<p class="citameia-page-intro"><?php esc_html_e( 'Las otras pantallas preparan tu sitio para la IA que lee: buscadores y rastreadores que extraen datos y te citan. Esta lo prepara para la IA que actúa. Agentes como Muse, de Meta, abren tu sitio en un navegador de verdad e intentan completar una tarea: encontrar un precio, llenar un formulario, apartar un producto. No leen tu schema; leen la página como la lee un lector de pantalla. Por eso lo que les estorba es casi lo mismo que le estorba a una persona ciega.', 'citameia' ); ?></p>
 
 		<?php if ( $aviso_analizado ) : ?>
-			<div class="notice notice-success" style="padding:12px 14px;"><p style="margin:0;"><?php
+			<div class="notice notice-success inline" style="padding:12px 14px;"><p style="margin:0;"><?php
 				/* translators: %d: cuántas páginas se revisaron */
 				printf( esc_html__( 'Análisis terminado: %d páginas revisadas.', 'citameia' ), (int) $aviso_paginas );
 			?></p></div>
 		<?php endif; ?>
 
 		<?php if ( $aviso_alt >= 0 ) : ?>
-			<div class="notice notice-success" style="padding:12px 14px;"><p style="margin:0;"><?php
-				/* translators: %d: cuántas imágenes recibieron texto alternativo */
-				printf( esc_html__( 'Listo: se escribió el texto alternativo de %d imágenes en tu biblioteca de medios.', 'citameia' ), (int) $aviso_alt );
-				if ( $aviso_saltadas > 0 ) {
-					echo ' ';
-					/* translators: %d: cuántas imágenes se saltaron */
-					printf( esc_html__( 'Se saltaron %d porque su nombre de archivo no dice nada (tipo IMG_4821) y un texto inventado sería peor que ninguno.', 'citameia' ), (int) $aviso_saltadas );
-				}
-			?></p></div>
+			<div class="notice inline <?php echo ( $aviso_alt > 0 ) ? 'notice-success' : 'notice-warning'; ?>" style="padding:12px 14px;">
+				<p style="margin:0 0 6px;">
+					<?php if ( $aviso_alt > 0 ) : ?>
+						<strong><?php
+							printf(
+								/* translators: %d: cuántas imágenes recibieron texto alternativo */
+								esc_html( _n( 'Listo: se escribió el texto alternativo de %d imagen.', 'Listo: se escribió el texto alternativo de %d imágenes.', (int) $aviso_alt, 'citameia' ) ),
+								(int) $aviso_alt
+							);
+						?></strong>
+						<?php esc_html_e( 'Quedó guardado en tu biblioteca de medios, así que te permanece aunque desinstales el plugin.', 'citameia' ); ?>
+					<?php else : ?>
+						<strong><?php esc_html_e( 'No se pudo escribir ningún texto alternativo.', 'citameia' ); ?></strong>
+					<?php endif; ?>
+				</p>
+
+				<?php if ( $aviso_fuera > 0 ) : ?>
+					<p style="margin:0 0 6px;"><?php
+						printf(
+							/* translators: %d: cuántas imágenes no están en la biblioteca */
+							esc_html( _n( '%d imagen no está en tu biblioteca de medios: viene de tu tema o de un plugin, y su texto alternativo hay que ponerlo ahí.', '%d imágenes no están en tu biblioteca de medios: vienen de tu tema o de un plugin, y su texto alternativo hay que ponerlo ahí.', (int) $aviso_fuera, 'citameia' ) ),
+							(int) $aviso_fuera
+						);
+					?></p>
+				<?php endif; ?>
+
+				<?php if ( $aviso_sinnom > 0 ) : ?>
+					<p style="margin:0 0 6px;"><?php
+						printf(
+							/* translators: %d: cuántas imágenes no tienen de dónde deducir el texto */
+							esc_html( _n( 'A %d imagen no pudimos ponerle texto porque no la encontramos usada en ninguna entrada ni producto, y su nombre de archivo no describe nada (solo números, o un IMG_4821). Inventarle un texto sería peor que dejarla sin él.', 'A %d imágenes no pudimos ponerles texto porque no las encontramos usadas en ninguna entrada ni producto, y su nombre de archivo no describe nada (solo números, o un IMG_4821). Inventarles un texto sería peor que dejarlas sin él.', (int) $aviso_sinnom, 'citameia' ) ),
+							(int) $aviso_sinnom
+						);
+					?></p>
+					<p style="margin:0;">
+						<a href="<?php echo esc_url( admin_url( 'upload.php?mode=list' ) ); ?>"><?php esc_html_e( 'Abrir la biblioteca de medios para escribirlos a mano', 'citameia' ); ?></a>
+						<span style="color:#646970;"> — <?php esc_html_e( 'si las asignas como imagen destacada de su producto, la próxima vez las podemos nombrar solas.', 'citameia' ); ?></span>
+					</p>
+				<?php endif; ?>
+			</div>
 		<?php endif; ?>
 
 		<?php if ( $aviso_nombres >= 0 ) : ?>
-			<div class="notice notice-success" style="padding:12px 14px;"><p style="margin:0;"><?php
+			<div class="notice notice-success inline" style="padding:12px 14px;"><p style="margin:0;"><?php
 				/* translators: %d: cuántos nombres de botón se aplicaron */
 				printf( esc_html__( 'Se aplicaron %d nombres de botón.', 'citameia' ), (int) $aviso_nombres );
 			?></p></div>
 		<?php endif; ?>
 
 		<?php if ( $aviso_guardado ) : ?>
-			<div class="notice notice-success" style="padding:12px 14px;"><p style="margin:0;"><?php esc_html_e( 'Ajustes guardados.', 'citameia' ); ?></p></div>
+			<div class="notice notice-success inline" style="padding:12px 14px;"><p style="margin:0;"><?php esc_html_e( 'Ajustes guardados.', 'citameia' ); ?></p></div>
 		<?php endif; ?>
 
 		<?php if ( ! $resultado ) : ?>
@@ -217,14 +249,14 @@ function citameia_agentes_vista_principal() {
 			</div>
 
 			<?php if ( ! empty( $resultado['vacias'] ) ) : ?>
-				<div class="notice notice-warning" style="padding:12px 14px;"><p style="margin:0;"><?php
+				<div class="notice notice-warning inline" style="padding:12px 14px;"><p style="margin:0;"><?php
 					/* translators: %d: cuántas páginas llegaron vacías */
 					printf( esc_html__( '%d de tus páginas llegaron prácticamente vacías: su contenido se arma con JavaScript en el navegador. No podemos revisarlas desde el servidor, y eso ya es un hallazgo por sí solo, porque cualquier rastreador que no ejecute scripts tampoco ve nada ahí.', 'citameia' ), (int) $resultado['vacias'] );
 				?></p></div>
 			<?php endif; ?>
 
 			<?php if ( ! empty( $resultado['errores'] ) ) : ?>
-				<div class="notice notice-error" style="padding:12px 14px;">
+				<div class="notice notice-error inline" style="padding:12px 14px;">
 					<p style="margin:0 0 6px;"><strong><?php esc_html_e( 'No pudimos abrir algunas páginas de tu propio sitio:', 'citameia' ); ?></strong></p>
 					<ul style="margin:0 0 6px 18px;list-style:disc;">
 						<?php foreach ( array_slice( $resultado['errores'], 0, 4 ) as $e ) : ?>
@@ -515,7 +547,7 @@ function citameia_agentes_vista_detalle( $rid ) {
 		</div>
 
 		<?php if ( ! $hall ) : ?>
-			<div class="notice notice-success" style="padding:12px 14px;"><p style="margin:0;"><?php esc_html_e( 'Sin hallazgos en esta revisión.', 'citameia' ); ?></p></div>
+			<div class="notice notice-success inline" style="padding:12px 14px;"><p style="margin:0;"><?php esc_html_e( 'Sin hallazgos en esta revisión.', 'citameia' ); ?></p></div>
 		<?php else : ?>
 			<h3 style="margin:22px 0 10px;font-size:15px;"><?php esc_html_e( 'Dónde están', 'citameia' ); ?></h3>
 			<table class="widefat striped">
@@ -596,7 +628,7 @@ function citameia_agentes_como_arreglar( $rid ) {
 
 		case 'alt':
 			?>
-			<p><?php esc_html_e( 'El texto alternativo se escribe en la biblioteca de medios, no en el tema, y describe lo que la imagen comunica. Para una portada de libro: «Portada de Los detectives salvajes, de Roberto Bolaño».', 'citameia' ); ?></p>
+			<p><?php esc_html_e( 'El texto alternativo se escribe en la biblioteca de medios, no en el tema, y describe lo que la imagen comunica. No «foto-1.jpg», sino algo como «Silla de madera de nogal, vista de frente».', 'citameia' ); ?></p>
 			<p><?php esc_html_e( 'CítameIA lo puede escribir por ti tomando el nombre del producto o de la entrada donde está usada la imagen. Si el archivo se llama IMG_4821 y no está usado en ningún lado, lo salta a propósito: un texto inventado es peor que ninguno.', 'citameia' ); ?></p>
 			<?php
 			break;
@@ -697,7 +729,7 @@ function citameia_agentes_vista_revisar( $rid ) {
 		</div>
 
 		<?php if ( ! $hall ) : ?>
-			<div class="notice notice-success" style="padding:12px 14px;"><p style="margin:0;"><?php esc_html_e( 'Todos tus botones tienen nombre. Nada que revisar.', 'citameia' ); ?></p></div>
+			<div class="notice notice-success inline" style="padding:12px 14px;"><p style="margin:0;"><?php esc_html_e( 'Todos tus botones tienen nombre. Nada que revisar.', 'citameia' ); ?></p></div>
 		<?php else : ?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

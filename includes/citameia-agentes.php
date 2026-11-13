@@ -426,7 +426,7 @@ function citameia_agentes_reglas() {
             'titulo' => __( 'Imágenes sin texto alternativo', 'citameia' ),
             'puntos' => 10,
             'accion' => 'auto',
-            'porque' => __( 'Lo que la imagen comunica se pierde por completo. En una tienda eso suele ser la portada, la etiqueta o la foto del producto.', 'citameia' ),
+            'porque' => __( 'Lo que la imagen comunica se pierde por completo: la foto del producto, un plano, una etiqueta, un detalle que no está escrito en ningún otro lado.', 'citameia' ),
         ),
         'botones'     => array(
             'titulo' => __( 'Botones sin nombre accesible', 'citameia' ),
@@ -595,6 +595,7 @@ function citameia_agentes_r_alt(  $xpath, $ctx  ) {
             'url'      => $ctx['url'],
             'selector' => citameia_agentes_selector( $el ),
             'detalle'  => wp_basename( wp_parse_url( $src, PHP_URL_PATH ) ),
+            'src'      => $src,
         );
         if ( count( $hall ) >= 80 ) {
             break;
@@ -1111,68 +1112,266 @@ function citameia_agentes_adjuntos_sin_alt(  $limite  ) {
 }
 
 /**
- * Inventa un alt razonable para un adjunto. En orden: el producto o la
- * entrada donde está usado como imagen destacada, luego su propio
- * título, y si el título es basura de cámara (IMG_4821) nos rendimos y
- * no escribimos nada, porque un alt malo es peor que ninguno.
+ * Encuentra la entrada o el producto donde se usa esta imagen.
+ *
+ * wp_get_post_parent_id() no basta: solo devuelve algo cuando la imagen
+ * se subió desde el editor de esa entrada. Si alguien sube las fotos a
+ * la biblioteca y después las asigna como imagen destacada —que es como
+ * trabaja casi cualquier tienda— el post_parent se queda en 0 y la
+ * imagen parece huérfana aunque esté en uso.
+ *
+ * Por eso buscamos en tres lados, de más barato a más caro.
  */
-function citameia_agentes_alt_sugerido(  $attachment_id  ) {
+function citameia_agentes_donde_se_usa(  $attachment_id  ) {
+    $attachment_id = (int) $attachment_id;
+    if ( $attachment_id <= 0 ) {
+        return 0;
+    }
+    // 1) El padre directo, si lo hay.
     $padre = wp_get_post_parent_id( $attachment_id );
     if ( $padre ) {
-        $titulo_padre = get_the_title( $padre );
-        if ( '' !== trim( (string) $titulo_padre ) ) {
-            if ( 'product' === get_post_type( $padre ) ) {
+        return (int) $padre;
+    }
+    $estados = array(
+        'publish',
+        'draft',
+        'pending',
+        'private'
+    );
+    // 2) Imagen destacada de alguna entrada o producto.
+    $destacada = get_posts( array(
+        'post_type'        => 'any',
+        'post_status'      => $estados,
+        'posts_per_page'   => 1,
+        'fields'           => 'ids',
+        'suppress_filters' => false,
+        'no_found_rows'    => true,
+        'meta_key'         => '_thumbnail_id',
+        'meta_value'       => (string) $attachment_id,
+    ) );
+    if ( $destacada ) {
+        return (int) $destacada[0];
+    }
+    // 3) Galería de un producto de WooCommerce. El meta es una lista
+    // separada por comas, así que el LIKE puede dar falsos positivos
+    // (el 12 dentro del 123) y hay que confirmarlo abriendo la lista.
+    if ( function_exists( 'wc_get_page_id' ) ) {
+        $candidatos = get_posts( array(
+            'post_type'        => 'product',
+            'post_status'      => $estados,
+            'posts_per_page'   => 5,
+            'fields'           => 'ids',
+            'suppress_filters' => false,
+            'no_found_rows'    => true,
+            'meta_query'       => array(array(
+                'key'     => '_product_image_gallery',
+                'value'   => (string) $attachment_id,
+                'compare' => 'LIKE',
+            )),
+        ) );
+        foreach ( $candidatos as $pid ) {
+            $lista = array_map( 'absint', explode( ',', (string) get_post_meta( $pid, '_product_image_gallery', true ) ) );
+            if ( in_array( $attachment_id, $lista, true ) ) {
+                return (int) $pid;
+            }
+        }
+    }
+    return 0;
+}
+
+/**
+ * Convierte un título de archivo en algo legible: "mar-adentro-portada"
+ * pasa a "Mar adentro portada". Un alt con guiones se lee raro tanto
+ * para un agente como para un lector de pantalla.
+ */
+function citameia_agentes_humanizar(  $texto  ) {
+    $texto = str_replace( array('-', '_'), ' ', (string) $texto );
+    $texto = preg_replace( '/\\s+/u', ' ', $texto );
+    $texto = trim( $texto );
+    if ( '' === $texto ) {
+        return '';
+    }
+    // Mayúscula inicial respetando acentos.
+    return ( function_exists( 'mb_strtoupper' ) ? mb_strtoupper( mb_substr(
+        $texto,
+        0,
+        1,
+        'UTF-8'
+    ), 'UTF-8' ) . mb_substr(
+        $texto,
+        1,
+        null,
+        'UTF-8'
+    ) : ucfirst( $texto ) );
+}
+
+/**
+ * Inventa un alt razonable para un adjunto. En orden: la entrada o el
+ * producto donde se usa, su descripción o leyenda si las tiene, y al
+ * final su propio título de archivo si dice algo.
+ *
+ * Devuelve '' cuando no hay de dónde sacarlo, y entonces NO escribimos
+ * nada: un alt que diga "9786079752330" es peor que no tener alt.
+ */
+function citameia_agentes_alt_sugerido(  $attachment_id  ) {
+    $usado_en = citameia_agentes_donde_se_usa( $attachment_id );
+    if ( $usado_en ) {
+        $titulo_padre = trim( (string) get_the_title( $usado_en ) );
+        if ( '' !== $titulo_padre ) {
+            if ( 'product' === get_post_type( $usado_en ) ) {
                 /* translators: %s: nombre del producto */
                 return sprintf( __( 'Foto de %s', 'citameia' ), $titulo_padre );
             }
             return $titulo_padre;
         }
     }
-    $titulo = get_the_title( $attachment_id );
-    $titulo = trim( (string) $titulo );
+    // La leyenda o la descripción que alguien ya escribió a mano valen
+    // más que cualquier cosa que nosotros deduzcamos.
+    $adjunto = get_post( $attachment_id );
+    if ( $adjunto ) {
+        $leyenda = trim( (string) $adjunto->post_excerpt );
+        if ( '' !== $leyenda && preg_match( '/\\p{L}{3,}/u', $leyenda ) ) {
+            return wp_trim_words( wp_strip_all_tags( $leyenda ), 20, '' );
+        }
+        $desc = trim( (string) $adjunto->post_content );
+        if ( '' !== $desc && preg_match( '/\\p{L}{3,}/u', $desc ) ) {
+            return wp_trim_words( wp_strip_all_tags( $desc ), 20, '' );
+        }
+    }
+    $titulo = trim( (string) get_the_title( $attachment_id ) );
     // Nombres que no dicen nada: IMG_1234, DSC00021, captura-de-pantalla...
     if ( '' === $titulo || preg_match( '/^(img|dsc|dscn|p|pxl|photo|foto|image|imagen|captura|screenshot|whatsapp)[\\s_\\-]*[0-9]/i', $titulo ) ) {
         return '';
     }
-    // Un título que es puro número o puro guion tampoco sirve.
+    // Un título que es puro número (un ISBN, por ejemplo) no sirve.
     if ( !preg_match( '/\\p{L}{3,}/u', $titulo ) ) {
         return '';
     }
-    return $titulo;
+    return citameia_agentes_humanizar( $titulo );
 }
 
 /**
- * Escribe el alt de hasta $limite imágenes. Devuelve cuántas cambió y
- * cuántas se saltó por no poder inventar un nombre decente.
+ * Resuelve la URL de una imagen del HTML a su adjunto en la biblioteca.
+ * attachment_url_to_postid() no reconoce las variantes redimensionadas
+ * (-300x200), así que hay que quitarles el sufijo primero.
+ */
+function citameia_agentes_resolver_adjunto(  $src  ) {
+    $src = trim( (string) $src );
+    if ( '' === $src ) {
+        return 0;
+    }
+    if ( 0 === strpos( $src, '//' ) ) {
+        $src = (( is_ssl() ? 'https:' : 'http:' )) . $src;
+    } elseif ( 0 === strpos( $src, '/' ) ) {
+        $src = home_url( $src );
+    }
+    $id = attachment_url_to_postid( $src );
+    if ( $id ) {
+        return (int) $id;
+    }
+    // Quitar el sufijo de tamaño: portada-300x200.jpg -> portada.jpg
+    $sin_tamano = preg_replace( '/-\\d+x\\d+(\\.[A-Za-z0-9]+)$/', '$1', $src );
+    if ( $sin_tamano !== $src ) {
+        $id = attachment_url_to_postid( $sin_tamano );
+        if ( $id ) {
+            return (int) $id;
+        }
+    }
+    return 0;
+}
+
+/**
+ * Escribe el alt de hasta $limite imágenes.
+ *
+ * Va en dos pasadas y el orden importa. Primero las imágenes que el
+ * diagnóstico encontró en el HTML, porque esas son las que están
+ * bajando la calificación: arreglar otras de la biblioteca no mueve el
+ * número y deja a la persona pensando que no sirvió. Después, si queda
+ * cupo, barre el resto de la biblioteca.
+ *
+ * Devuelve un desglose, no un solo número, para poder decir con
+ * precisión por qué una imagen no se tocó.
  */
 function citameia_agentes_arreglar_alt(  $limite  ) {
     $limite = max( 0, (int) $limite );
+    $res = array(
+        'hechas'     => 0,
+        'sin_nombre' => 0,
+        'fuera'      => 0,
+        'ejemplos'   => array(),
+    );
     if ( 0 === $limite ) {
-        return array(
-            'hechas'   => 0,
-            'saltadas' => 0,
-        );
+        return $res;
     }
-    // Pedimos de más porque algunas se van a saltar.
-    $ids = citameia_agentes_adjuntos_sin_alt( $limite * 3 );
-    $hechas = 0;
-    $saltadas = 0;
-    foreach ( $ids as $id ) {
-        if ( $hechas >= $limite ) {
+    $ya_vistas = array();
+    // --- Pasada 1: lo que el diagnóstico vio en el HTML ---
+    $resultado = citameia_agentes_get_resultado();
+    $hallazgos = ( $resultado && !empty( $resultado['hallazgos']['alt'] ) ? $resultado['hallazgos']['alt'] : array() );
+    foreach ( $hallazgos as $h ) {
+        if ( $res['hechas'] >= $limite ) {
             break;
         }
+        $src = ( isset( $h['src'] ) ? $h['src'] : '' );
+        if ( '' === $src ) {
+            continue;
+        }
+        $id = citameia_agentes_resolver_adjunto( $src );
+        if ( !$id ) {
+            $res['fuera']++;
+            if ( count( $res['ejemplos'] ) < 3 && !empty( $h['detalle'] ) ) {
+                $res['ejemplos'][] = $h['detalle'];
+            }
+            continue;
+        }
+        if ( isset( $ya_vistas[$id] ) ) {
+            continue;
+        }
+        $ya_vistas[$id] = true;
         $alt = citameia_agentes_alt_sugerido( $id );
         if ( '' === $alt ) {
-            $saltadas++;
+            $res['sin_nombre']++;
             continue;
         }
         update_post_meta( $id, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
-        $hechas++;
+        $res['hechas']++;
     }
-    return array(
-        'hechas'   => $hechas,
-        'saltadas' => $saltadas,
-    );
+    // --- Pasada 2: el resto de la biblioteca ---
+    if ( $res['hechas'] < $limite ) {
+        $faltan = $limite - $res['hechas'];
+        // Pedimos de más porque algunas se van a saltar.
+        foreach ( citameia_agentes_adjuntos_sin_alt( $faltan * 4 ) as $id ) {
+            if ( $res['hechas'] >= $limite ) {
+                break;
+            }
+            if ( isset( $ya_vistas[$id] ) ) {
+                continue;
+            }
+            $ya_vistas[$id] = true;
+            $alt = citameia_agentes_alt_sugerido( $id );
+            if ( '' === $alt ) {
+                $res['sin_nombre']++;
+                continue;
+            }
+            update_post_meta( $id, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
+            $res['hechas']++;
+        }
+    }
+    return $res;
+}
+
+/**
+ * Cuántas imágenes de la biblioteca siguen sin alt y sin posibilidad de
+ * deducirlo. Sirve para decirle a la persona qué le queda por hacer a
+ * mano en vez de dejarla con un contador en cero sin explicación.
+ */
+function citameia_agentes_alt_pendientes_a_mano(  $tope = 200  ) {
+    $pendientes = array();
+    foreach ( citameia_agentes_adjuntos_sin_alt( (int) $tope ) as $id ) {
+        if ( '' === citameia_agentes_alt_sugerido( $id ) ) {
+            $pendientes[] = $id;
+        }
+    }
+    return $pendientes;
 }
 
 /* =========================================================
@@ -1206,12 +1405,15 @@ function citameia_agentes_handle_alt() {
     }
     check_admin_referer( 'citameia_agentes_alt' );
     $limite = ( citameia_is_pro() ? 500 : CITAMEIA_AGENTES_LIMITE_GRATIS );
+    // Lee los hallazgos guardados, así que tiene que correr antes de
+    // volver a analizar.
     $res = citameia_agentes_arreglar_alt( $limite );
     // Volver a medir para que la calificación refleje el cambio.
     citameia_agentes_analizar();
     citameia_agentes_redirect( array(
-        'alt'      => (int) $res['hechas'],
-        'saltadas' => (int) $res['saltadas'],
+        'alt'    => (int) $res['hechas'],
+        'sinnom' => (int) $res['sin_nombre'],
+        'fuera'  => (int) $res['fuera'],
     ) );
 }
 

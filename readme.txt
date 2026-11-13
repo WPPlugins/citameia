@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.59.1
+Stable tag: 1.59.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,25 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.59.2 =
+* Corregido: el botón de arreglar el texto alternativo no escribía nada
+  en tiendas donde las imágenes se suben a la biblioteca y después se
+  asignan como imagen destacada. En ese caso la imagen no tiene
+  post_parent y el plugin se quedaba sin de dónde sacar el texto, así
+  que las saltaba todas. Ahora busca también por imagen destacada y por
+  galería de producto, y usa la leyenda o la descripción del adjunto si
+  alguien ya las escribió.
+* El arreglo ahora empieza por las imágenes que el diagnóstico encontró
+  en tus páginas, que son las que bajan la calificación, y después barre
+  el resto de la biblioteca. Antes miraba solo la biblioteca, así que
+  podía reportar un hallazgo en el HTML y no tener nada que arreglar.
+* Los nombres de archivo con guiones se convierten en texto legible:
+  "mar-adentro-portada" queda como "Mar adentro portada".
+* Cuando no se puede escribir un texto, ahora se explica cuál fue el
+  motivo de cada caso: si la imagen viene del tema y no de la
+  biblioteca, o si no se encontró usada en ninguna entrada ni producto.
+* Corregida la posición de los avisos en la pantalla.
 
 = 1.59.1 =
 * Nueva pestaña "Listo para agentes". El resto del plugin prepara tu
