@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: CítameIA 1.58.0\n"
+"Project-Id-Version: CítameIA 1.60.0\n"
 "Report-Msgid-Bugs-To: ventas@citameia.com\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
@@ -3455,3 +3455,778 @@ msgstr ""
 "Google; your sitemap still covers it. And notifying doesn't guarantee an AI "
 "will cite you: it only gets you read sooner. Being recommended depends on "
 "your content, which is what the rest of CítameIA covers."
+
+msgid "Falla"
+msgstr "Fail"
+
+msgid "Aviso"
+msgstr "Warning"
+
+msgid "Bien"
+msgstr "Pass"
+
+msgid ""
+"Las otras pantallas preparan tu sitio para la IA que lee: buscadores y "
+"rastreadores que extraen datos y te citan. Esta lo prepara para la IA que "
+"actúa. Agentes como Muse, de Meta, abren tu sitio en un navegador de verdad "
+"e intentan completar una tarea: encontrar un precio, llenar un formulario, "
+"apartar un producto. No leen tu schema; leen la página como la lee un lector"
+" de pantalla. Por eso lo que les estorba es casi lo mismo que le estorba a "
+"una persona ciega."
+msgstr ""
+"The other screens prepare your site for AI that reads: search engines and "
+"crawlers that pull data and cite you. This one prepares it for AI that acts."
+" Agents like Meta's Muse open your site in a real browser and try to "
+"complete a task: find a price, fill in a form, reserve a product. They don't"
+" read your schema; they read the page the way a screen reader does. That's "
+"why what blocks them is almost the same as what blocks a blind person."
+
+msgid "Análisis terminado: %d páginas revisadas."
+msgstr "Scan finished: %d pages checked."
+
+msgid ""
+"Quedó guardado en tu biblioteca de medios, así que te permanece aunque "
+"desinstales el plugin."
+msgstr ""
+"It's saved in your media library, so it stays even if you uninstall the "
+"plugin."
+
+msgid "No se pudo escribir ningún texto alternativo."
+msgstr "No alt text could be written."
+
+msgid "Abrir la biblioteca de medios para escribirlos a mano"
+msgstr "Open the media library to write them by hand"
+
+msgid ""
+"si las asignas como imagen destacada de su producto, la próxima vez las "
+"podemos nombrar solas."
+msgstr ""
+"if you set them as the featured image of their product, next time we can "
+"name them on our own."
+
+msgid "Se aplicaron %d nombres de botón."
+msgstr "%d button names applied."
+
+msgid "Ajustes guardados."
+msgstr "Settings saved."
+
+msgid "Todavía no hemos revisado tu sitio"
+msgstr "We haven't checked your site yet"
+
+msgid ""
+"El análisis abre unas cuantas páginas tuyas —la portada, una entrada, la "
+"tienda si tienes— y revisa ocho cosas que deciden si un agente puede "
+"completar una tarea en tu sitio o se queda a medias. Tarda menos de un "
+"minuto y no cambia nada."
+msgstr ""
+"The scan opens a few of your pages — the homepage, a post, your shop if you "
+"have one — and runs eight checks that decide whether an AI agent can finish "
+"a task on your site or gets stuck halfway. It takes under a minute and "
+"changes nothing."
+
+msgid "de 100"
+msgstr "of 100"
+
+msgid "%1$d páginas revisadas · %2$d de %3$d revisiones con hallazgos"
+msgstr "%1$d pages checked · %2$d of %3$d checks found something"
+
+msgid "atrás"
+msgstr "ago"
+
+msgid "Volver a analizar"
+msgstr "Scan again"
+
+msgid "Arreglar el texto alternativo"
+msgstr "Fix the alt text"
+
+msgid "Arreglar %d imágenes"
+msgstr "Fix %d images"
+
+msgid "después de los arreglos automáticos"
+msgstr "after the automatic fixes"
+
+msgid "alcanzable con Pro"
+msgstr "reachable with Pro"
+
+msgid ""
+"%d de tus páginas llegaron prácticamente vacías: su contenido se arma con "
+"JavaScript en el navegador. No podemos revisarlas desde el servidor, y eso "
+"ya es un hallazgo por sí solo, porque cualquier rastreador que no ejecute "
+"scripts tampoco ve nada ahí."
+msgstr ""
+"%d of your pages came back practically empty: their content is built with "
+"JavaScript in the browser. We can't check them from the server, and that's a"
+" finding in itself, because any crawler that doesn't run scripts sees "
+"nothing there either."
+
+msgid "No pudimos abrir algunas páginas de tu propio sitio:"
+msgstr "We couldn't open some pages of your own site:"
+
+msgid ""
+"Suele ser que el servidor no se deja llamar a sí mismo. Pregúntale a tu "
+"hosting por las peticiones loopback."
+msgstr ""
+"Usually the server won't call itself. Ask your host about loopback requests."
+
+msgid "Los tres tipos de acción"
+msgstr "The three kinds of action"
+
+msgid "Arreglar"
+msgstr "Fix"
+
+msgid "lo hace el plugin solo, al instante."
+msgstr "the plugin does it on its own, instantly."
+
+msgid "Revisar y arreglar"
+msgstr "Review and fix"
+
+msgid ""
+"te muestra los casos y apruebas uno por uno, porque ahí el plugin deduce y "
+"puede equivocarse."
+msgstr ""
+"shows you each case and you approve them one by one, because here the plugin"
+" is guessing and can get it wrong."
+
+msgid "Cómo arreglarlo"
+msgstr "How to fix it"
+
+msgid ""
+"no se puede automatizar sin riesgo; te decimos exactamente qué cambiar."
+msgstr "can't be automated safely; we tell you exactly what to change."
+
+msgid "El diagnóstico completo es gratis"
+msgstr "The full diagnosis is free"
+
+msgid ""
+"Las ocho revisiones, todas tus páginas y el detalle de cada hallazgo con el "
+"elemento exacto los ves sin pagar nada. Gratis también escribe el texto "
+"alternativo de %d imágenes, para que compruebes que funciona antes de "
+"decidir. Los demás arreglos y el reanálisis semanal son de Pro."
+msgstr ""
+"All eight checks, every one of your pages, and the detail of each finding "
+"with the exact element are yours without paying anything. The free version "
+"also writes alt text for %d images, so you can see it work before you "
+"decide. The remaining fixes and the weekly re-scan are Pro."
+
+msgid "Las %d revisiones"
+msgstr "The %d checks"
+
+msgid "Sin problemas en las páginas que revisamos."
+msgstr "No problems on the pages we checked."
+
+msgid "+%d pts"
+msgstr "+%d pts"
+
+msgid "Te faltan %d puntos a un clic"
+msgstr "You're %d points away, one click"
+
+msgid ""
+"Pro arregla los campos de formulario, el resto de las imágenes y los enlaces"
+" sin texto, te deja revisar y nombrar los botones de icono, y reanaliza cada"
+" semana para avisarte si tu calificación baja."
+msgstr ""
+"Pro fixes the form fields, the rest of the images and the links with no "
+"text, lets you review and name your icon buttons, and re-scans weekly to "
+"tell you if your score drops."
+
+msgid "Qué no podemos ver, y dónde arreglamos"
+msgstr "What we can't see, and where we fix"
+
+msgid ""
+"Leemos el HTML que manda tu servidor, no el árbol de accesibilidad final del"
+" navegador. En la mayoría de los sitios WordPress son casi lo mismo. En "
+"sitios armados con mucho JavaScript el HTML llega vacío, y entonces te lo "
+"decimos en vez de inventar una calificación."
+msgstr ""
+"We read the HTML your server sends, not the browser's final accessibility "
+"tree. On most WordPress sites they're almost the same. On sites built "
+"heavily with JavaScript the HTML arrives empty, and then we tell you instead"
+" of inventing a score."
+
+msgid ""
+"Todos los arreglos cambian el HTML en el servidor, antes de mandarlo. Nunca "
+"parchamos la página con JavaScript en el navegador: un parche así no le "
+"sirve a un agente que no ejecuta scripts, y tapa el problema en vez de "
+"resolverlo."
+msgstr ""
+"Every fix changes the HTML on the server, before it's sent. We never patch "
+"the page with JavaScript in the browser: that kind of patch is useless to an"
+" agent that doesn't run scripts, and it hides the problem instead of solving"
+" it."
+
+msgid ""
+"Ojo con la diferencia de permanencia: el texto alternativo se escribe en tu "
+"biblioteca de medios y te queda para siempre, aunque desinstales CítameIA. "
+"Los demás arreglos son filtros al armar la página, así que se van si "
+"desactivas el plugin."
+msgstr ""
+"Mind the difference in permanence: alt text is written into your media "
+"library and stays forever, even if you uninstall CítameIA. The other fixes "
+"are filters applied as the page is built, so they go away if you deactivate "
+"the plugin."
+
+msgid "🔒 Pro"
+msgstr "🔒 Pro"
+
+msgid "Arreglar %d"
+msgstr "Fix %d"
+
+msgid "Ver el detalle"
+msgstr "See the detail"
+
+msgid ""
+"Un agente puede recorrer tu sitio, pero no puede llenar %1$d campos de tus "
+"formularios ni saber qué hacen %2$d de tus botones."
+msgstr ""
+"An agent can move through your site, but it can't fill in %1$d of your form "
+"fields or tell what %2$d of your buttons do."
+
+msgid ""
+"Un agente puede recorrer tu sitio, pero se atora en tus formularios: %d "
+"campos no dicen qué va en ellos."
+msgstr ""
+"An agent can move through your site, but it gets stuck on your forms: %d "
+"fields don't say what goes in them."
+
+msgid ""
+"Un agente puede leer tu sitio, pero %d de tus botones no dicen qué hacen, "
+"así que no los presiona."
+msgstr ""
+"An agent can read your site, but %d of your buttons don't say what they do, "
+"so it won't press them."
+
+msgid ""
+"Tu sitio se deja usar, pero %d imágenes no dicen qué muestran y esa "
+"información se pierde."
+msgstr ""
+"Your site is usable, but %d images don't say what they show, and that "
+"information is lost."
+
+msgid ""
+"Tu sitio está listo: un agente puede recorrerlo y completar una tarea sin "
+"atorarse."
+msgstr ""
+"Your site is ready: an agent can move through it and finish a task without "
+"getting stuck."
+
+msgid ""
+"Tu sitio se deja usar, pero quedan detalles que le estorban a un agente."
+msgstr ""
+"Your site is usable, but there are still details that get in an agent's way."
+
+msgid "Ajustes"
+msgstr "Settings"
+
+msgid "Aplicar los nombres de botón que aprobé"
+msgstr "Apply the button names I approved"
+
+msgid ""
+"Para nombrar un botón del tema hay que revisar el HTML ya armado antes de "
+"mandarlo, y eso cuesta un poco en cada visita. Solo se enciende si aprobaste"
+" algún nombre; si no has aprobado ninguno, esta casilla no hace nada. "
+"Apágala si notas el sitio más lento."
+msgstr ""
+"Naming a button that lives in your theme means checking the assembled HTML "
+"before it's sent, and that costs a little on every visit. It only switches "
+"on if you've approved a name; if you haven't approved any, this box does "
+"nothing. Turn it off if you notice the site getting slower."
+
+msgid "Reanalizar cada semana y avisarme si la calificación baja"
+msgstr "Re-scan weekly and tell me if the score drops"
+
+msgid "(Pro)"
+msgstr "(Pro)"
+
+msgid "Guardar ajustes"
+msgstr "Save settings"
+
+msgid "Por qué le estorba a un agente"
+msgstr "Why this gets in an agent's way"
+
+msgid "Sin hallazgos en esta revisión."
+msgstr "No findings in this check."
+
+msgid "Dónde están"
+msgstr "Where they are"
+
+msgid "Elemento"
+msgstr "Element"
+
+msgid "Detalle"
+msgstr "Detail"
+
+msgid "y en otras páginas"
+msgstr "and on other pages"
+
+msgid "abrir"
+msgstr "open"
+
+msgid "apunta a"
+msgstr "points to"
+
+msgid "Mostramos los primeros 100."
+msgstr "Showing the first 100."
+
+msgid "viene de Contact Form 7"
+msgstr "comes from Contact Form 7"
+
+msgid "viene de WooCommerce"
+msgstr "comes from WooCommerce"
+
+msgid "viene de WPForms"
+msgstr "comes from WPForms"
+
+msgid "es el buscador del sitio"
+msgstr "is the site search box"
+
+msgid "viene de tu tema"
+msgstr "comes from your theme"
+
+msgid ""
+"Cada campo necesita un nombre que no se borre al escribir. Lo correcto es "
+"una etiqueta amarrada al campo por su id:"
+msgstr ""
+"Every field needs a name that doesn't disappear when you type. The right way"
+" is a label tied to the field by its id:"
+
+msgid ""
+"Si no quieres que la etiqueta se vea, un aria-label también cuenta. Fíjate "
+"en la columna del elemento: un campo que viene de Contact Form 7 o de "
+"WooCommerce se arregla en el formulario, no en el tema. Con Pro, CítameIA "
+"copia el placeholder al aria-label de esos dos automáticamente."
+msgstr ""
+"If you don't want the label to show, an aria-label counts too. Look at the "
+"element column: a field that comes from Contact Form 7 or WooCommerce is "
+"fixed in the form, not in the theme. With Pro, CítameIA copies the "
+"placeholder into the aria-label for those two automatically."
+
+msgid ""
+"El texto alternativo se escribe en la biblioteca de medios, no en el tema, y"
+" describe lo que la imagen comunica. No «foto-1.jpg», sino algo como «Silla "
+"de madera de nogal, vista de frente»."
+msgstr ""
+"Alt text is written in the media library, not in the theme, and it describes"
+" what the image conveys. Not \"photo-1.jpg\", but something like \"Walnut "
+"wooden chair, front view\"."
+
+msgid ""
+"CítameIA lo puede escribir por ti tomando el nombre del producto o de la "
+"entrada donde está usada la imagen. Si el archivo se llama IMG_4821 y no "
+"está usado en ningún lado, lo salta a propósito: un texto inventado es peor "
+"que ninguno."
+msgstr ""
+"CítameIA can write it for you using the name of the product or post where "
+"the image is used. If the file is called IMG_4821 and isn't used anywhere, "
+"it skips it on purpose: invented text is worse than none."
+
+msgid ""
+"Un botón que solo tiene un icono necesita un aria-label que diga qué hace:"
+msgstr ""
+"A button with nothing but an icon needs an aria-label saying what it does:"
+
+msgid ""
+"CítameIA puede deducir el nombre de la clase del icono y de a dónde apunta, "
+"pero se puede equivocar, así que te los propone y tú apruebas uno por uno."
+msgstr ""
+"CítameIA can work out the name from the icon's class and where it points, "
+"but it can get it wrong, so it proposes them and you approve one by one."
+
+msgid ""
+"Lo que vive dentro de un bloque plegado existe en el HTML, pero el agente lo"
+" trata como escondido y no lo toma en cuenta. Si ahí está tu política de "
+"envíos o tu horario, sácalo del acordeón o deja el bloque abierto por "
+"defecto con el atributo open."
+msgstr ""
+"Whatever lives inside a collapsed block exists in the HTML, but the agent "
+"treats it as hidden and doesn't take it into account. If your shipping "
+"policy or your opening hours are in there, move them out of the accordion or"
+" leave the block open by default with the open attribute."
+
+msgid ""
+"No lo hacemos solos porque cambia cómo se ve tu página, y esa decisión es "
+"tuya."
+msgstr ""
+"We don't do it on our own because it changes how your page looks, and that's"
+" your call."
+
+msgid ""
+"El texto del enlace debe decir a dónde lleva. En vez de «ver más», que diga "
+"«ver más sobre tal cosa». Si no quieres cambiar lo que se ve, un aria-label "
+"con el título completo resuelve igual."
+msgstr ""
+"The link text has to say where it leads. Instead of \"read more\", make it "
+"\"read more about such and such\". If you'd rather not change what's "
+"visible, an aria-label with the full title solves it just as well."
+
+msgid ""
+"Con Pro, CítameIA le pone el título de la entrada a los enlaces de «seguir "
+"leyendo» que genera WordPress. Los que imprime tu tema en archivos o "
+"carruseles sí hay que tocarlos en el tema."
+msgstr ""
+"With Pro, CítameIA adds the post title to the \"continue reading\" links "
+"WordPress generates. The ones your theme prints in archives or carousels do "
+"have to be changed in the theme."
+
+msgid ""
+"Un precio dibujado dentro de una imagen no se puede leer, comparar ni "
+"cotizar. Esto no lo puede arreglar ningún plugin: hay que escribir el precio"
+" como texto en la página, junto al banner o en lugar de él."
+msgstr ""
+"A price drawn inside an image can't be read, compared or quoted. No plugin "
+"can fix this: the price has to be written as text on the page, next to the "
+"banner or instead of it."
+
+msgid ""
+"Si el banner es de una promoción, lo más simple es poner el precio y la "
+"vigencia como texto debajo de la imagen."
+msgstr ""
+"If the banner is a promotion, the simplest thing is to put the price and the"
+" end date as text below the image."
+
+msgid ""
+"Cada página necesita un h1 y solo uno, y los niveles no deben saltarse: "
+"después de un h2 viene un h3, no un h4. Así el agente arma el índice de la "
+"página y sabe qué es principal y qué es secundario."
+msgstr ""
+"Every page needs one h1 and only one, and levels shouldn't skip: an h2 is "
+"followed by an h3, not an h4. That's how the agent builds the page outline "
+"and knows what's primary and what's secondary."
+
+msgid ""
+"No lo cambiamos solos porque los niveles de encabezado están amarrados al "
+"diseño de tu tema y moverlos puede romper cómo se ve."
+msgstr ""
+"We don't change it ourselves because heading levels are tied to your theme's"
+" design and moving them can break how it looks."
+
+msgid ""
+"Si «agotado» se comunica solo con un botón gris o con color, el agente cree "
+"que hay existencia. Tiene que haber texto."
+msgstr ""
+"If \"out of stock\" is conveyed only by a greyed-out button or by color, the"
+" agent thinks there's stock. There has to be text."
+
+msgid ""
+"Con Pro, CítameIA se asegura de que la disponibilidad de WooCommerce siempre"
+" diga «Disponible» o «Agotado» aunque tu tema haya quitado el texto."
+msgstr ""
+"With Pro, CítameIA makes sure WooCommerce availability always says \"In "
+"stock\" or \"Out of stock\" even if your theme stripped the text."
+
+msgid "Por qué esto necesita tu visto bueno"
+msgstr "Why this needs your approval"
+
+msgid ""
+"Un botón que solo tiene un icono no dice en ninguna parte qué hace. Nosotros"
+" lo deducimos de su clase, de a dónde apunta y de lo que tiene alrededor, y "
+"podemos equivocarnos. Un nombre mal puesto es peor que ninguno, porque el "
+"agente actúa con confianza sobre algo falso."
+msgstr ""
+"A button with nothing but an icon says nowhere what it does. We work it out "
+"from its class, where it points and what's around it, and we can get it "
+"wrong. A wrong name is worse than no name, because the agent acts "
+"confidently on something false."
+
+msgid ""
+"Por eso aquí decides tú: revisa cada nombre, corrígelo si hace falta y "
+"aplica solo los que estén bien."
+msgstr ""
+"That's why you decide here: review each name, correct it if needed, and "
+"apply only the ones that are right."
+
+msgid "Todos tus botones tienen nombre. Nada que revisar."
+msgstr "All your buttons have a name. Nothing to review."
+
+msgid "Aplicar"
+msgstr "Apply"
+
+msgid "Dónde está"
+msgstr "Where it is"
+
+msgid "De dónde lo dedujimos"
+msgstr "How we worked it out"
+
+msgid "Nombre que le pondremos"
+msgstr "Name we'll give it"
+
+msgid "Deducción segura"
+msgstr "Confident guess"
+
+msgid "Deducción probable"
+msgstr "Likely guess"
+
+msgid "No pudimos deducirlo"
+msgstr "We couldn't tell"
+
+msgid "Aplicar el nombre a %s"
+msgstr "Apply the name to %s"
+
+msgid "aparece en varias páginas"
+msgstr "appears on several pages"
+
+msgid "Nombre accesible del botón"
+msgstr "Accessible name for the button"
+
+msgid "Escribe qué hace este botón"
+msgstr "Write what this button does"
+
+msgid "Aplicar los nombres seleccionados"
+msgstr "Apply the selected names"
+
+msgid ""
+"%1$d de %2$d traen nombre propuesto. Los que están vacíos se quedan "
+"pendientes hasta que escribas uno."
+msgstr ""
+"%1$d of %2$d come with a proposed name. The empty ones stay pending until "
+"you write one."
+
+msgid "Cómo se guarda esto"
+msgstr "How this is saved"
+
+msgid ""
+"Estos nombres se agregan al HTML cuando tu servidor arma la página, no con "
+"JavaScript en el navegador. Eso importa: un agente que no ejecuta scripts "
+"los ve igual."
+msgstr ""
+"These names are added to the HTML as your server builds the page, not with "
+"JavaScript in the browser. That matters: an agent that doesn't run scripts "
+"still sees them."
+
+msgid ""
+"Se guardan como ajuste de CítameIA, así que los puedes cambiar cuando "
+"quieras y desaparecen si desactivas el plugin. A diferencia del texto "
+"alternativo de las imágenes, que sí queda escrito en tu biblioteca de medios"
+" para siempre."
+msgstr ""
+"They're stored as a CítameIA setting, so you can change them whenever you "
+"like and they disappear if you deactivate the plugin. Unlike image alt text,"
+" which stays written in your media library for good."
+
+msgid "Portada"
+msgstr "Homepage"
+
+msgid "Tienda"
+msgstr "Shop"
+
+msgid "Ficha de producto"
+msgstr "Product page"
+
+msgid "Carrito"
+msgstr "Cart"
+
+msgid "Una entrada"
+msgstr "A blog post"
+
+msgid "Contacto"
+msgstr "Contact"
+
+msgid "Campos de formulario sin etiqueta"
+msgstr "Form fields with no label"
+
+msgid ""
+"Un campo sin etiqueta le llega al agente como «cuadro de texto» y nada más. "
+"El texto gris de adentro es un placeholder: se borra al escribir y no cuenta"
+" como nombre."
+msgstr ""
+"A field with no label reaches the agent as \"text box\" and nothing more. "
+"The grey text inside is a placeholder: it disappears as you type and doesn't"
+" count as a name."
+
+msgid "Imágenes sin texto alternativo"
+msgstr "Images with no alt text"
+
+msgid ""
+"Lo que la imagen comunica se pierde por completo: la foto del producto, un "
+"plano, una etiqueta, un detalle que no está escrito en ningún otro lado."
+msgstr ""
+"Whatever the image conveys is lost entirely: the product photo, a diagram, a"
+" label, a detail that isn't written anywhere else."
+
+msgid "Botones sin nombre accesible"
+msgstr "Buttons with no accessible name"
+
+msgid ""
+"El agente ve «botón» sin saber qué hace, así que no lo presiona. Un carrito "
+"o un buscador quedan fuera de su alcance."
+msgstr ""
+"The agent sees \"button\" without knowing what it does, so it won't press "
+"it. A cart or a search box ends up out of reach."
+
+msgid "Dato crítico en acordeón cerrado"
+msgstr "Critical information in a closed accordion"
+
+msgid ""
+"Lo que está dentro de un bloque plegado existe en el HTML, pero el agente no"
+" lo abre ni lo considera parte de la página."
+msgstr ""
+"What sits inside a collapsed block exists in the HTML, but the agent doesn't"
+" open it or treat it as part of the page."
+
+msgid "Enlaces sin texto descriptivo"
+msgstr "Links with no descriptive text"
+
+msgid ""
+"Entre veinte enlaces que dicen «ver más» el agente no tiene con qué elegir a"
+" cuál entrar."
+msgstr ""
+"Among twenty links that all say \"read more\", the agent has nothing to "
+"choose from."
+
+msgid "Precio solo dentro de una imagen"
+msgstr "Price only inside an image"
+
+msgid ""
+"Un precio dibujado en un banner no se puede leer ni comparar ni cotizar. Hay"
+" que escribirlo como texto."
+msgstr ""
+"A price drawn into a banner can't be read, compared or quoted. It has to be "
+"written as text."
+
+msgid "Estructura de encabezados"
+msgstr "Heading structure"
+
+msgid ""
+"Sin un h1 claro y sin niveles ordenados, el agente no arma el índice de la "
+"página y no sabe qué es principal."
+msgstr ""
+"Without a clear h1 and ordered levels, the agent can't build the page "
+"outline and doesn't know what's primary."
+
+msgid "Existencias solo con color"
+msgstr "Stock shown only by color"
+
+msgid ""
+"Si «agotado» se comunica solo con un botón gris, el agente cree que hay y "
+"promete lo que no existe."
+msgstr ""
+"If \"out of stock\" is conveyed only by a greyed-out button, the agent "
+"thinks there's stock and promises what doesn't exist."
+
+msgid "Ver carrito"
+msgstr "View cart"
+
+msgid "Buscar en el sitio"
+msgstr "Search the site"
+
+msgid "Abrir el menú"
+msgstr "Open the menu"
+
+msgid "Cerrar"
+msgstr "Close"
+
+msgid "Mi cuenta"
+msgstr "My account"
+
+msgid "Lista de deseos"
+msgstr "Wishlist"
+
+msgid "Anterior"
+msgstr "Previous"
+
+msgid "Siguiente"
+msgstr "Next"
+
+msgid "Reproducir"
+msgstr "Play"
+
+msgid "Escribir por WhatsApp"
+msgstr "Message on WhatsApp"
+
+msgid "Ir a Facebook"
+msgstr "Go to Facebook"
+
+msgid "Ir a Instagram"
+msgstr "Go to Instagram"
+
+msgid "Encontramos «%s» en sus clases o en su enlace."
+msgstr "We found \"%s\" in its classes or its link."
+
+msgid "No tiene clase, título ni enlace de dónde deducir qué hace."
+msgstr "It has no class, title or link to work out what it does."
+
+msgid "La página no tiene ningún h1."
+msgstr "The page has no h1 at all."
+
+msgid "La página tiene %d encabezados h1; debería tener uno solo."
+msgstr "The page has %d h1 headings; it should have just one."
+
+msgid "Salta de h%1$d a h%2$d sin pasar por el nivel de en medio."
+msgstr "Jumps from h%1$d to h%2$d without the level in between."
+
+msgid "El contenedor de disponibilidad no tiene texto."
+msgstr "The availability container has no text."
+
+msgid "El servidor respondió %d."
+msgstr "The server responded %d."
+
+msgid "No pudimos interpretar el HTML."
+msgstr "We couldn't parse the HTML."
+
+msgid "Foto de %s"
+msgstr "Photo of %s"
+
+msgid "Disponible"
+msgstr "In stock"
+
+msgid "Agotado"
+msgstr "Out of stock"
+
+msgid "Seguir leyendo: %s"
+msgstr "Continue reading: %s"
+
+msgid "Sin permiso."
+msgstr "Not allowed."
+
+msgid "Listo para agentes"
+msgstr "Agent Ready"
+
+msgid "Listo: se escribió el texto alternativo de %d imagen."
+msgid_plural "Listo: se escribió el texto alternativo de %d imágenes."
+msgstr[0] "Done: alt text written for %d image."
+msgstr[1] "Done: alt text written for %d images."
+
+msgid ""
+"%d imagen no está en tu biblioteca de medios: viene de tu tema o de un "
+"plugin, y su texto alternativo hay que ponerlo ahí."
+msgid_plural ""
+"%d imágenes no están en tu biblioteca de medios: vienen de tu tema o de un "
+"plugin, y su texto alternativo hay que ponerlo ahí."
+msgstr[0] ""
+"%d image isn't in your media library: it comes from your theme or a plugin, "
+"and its alt text has to be set there."
+msgstr[1] ""
+"%d images aren't in your media library: they come from your theme or a "
+"plugin, and their alt text has to be set there."
+
+msgid ""
+"A %d imagen no pudimos ponerle texto porque no la encontramos usada en "
+"ninguna entrada ni producto, y su nombre de archivo no describe nada (solo "
+"números, o un IMG_4821). Inventarle un texto sería peor que dejarla sin él."
+msgid_plural ""
+"A %d imágenes no pudimos ponerles texto porque no las encontramos usadas en "
+"ninguna entrada ni producto, y su nombre de archivo no describe nada (solo "
+"números, o un IMG_4821). Inventarles un texto sería peor que dejarlas sin "
+"él."
+msgstr[0] ""
+"We couldn't write text for %d image because we didn't find it used in any "
+"post or product, and its filename describes nothing (just numbers, or an "
+"IMG_4821). Making something up would be worse than leaving it empty."
+msgstr[1] ""
+"We couldn't write text for %d images because we didn't find them used in any"
+" post or product, and their filenames describe nothing (just numbers, or an "
+"IMG_4821). Making something up would be worse than leaving them empty."
+
+msgid "%d caso."
+msgid_plural "%d casos."
+msgstr[0] "%d case."
+msgstr[1] "%d cases."
+
+msgid "%1$d caso · vale %2$d puntos"
+msgid_plural "%1$d casos · vale %2$d puntos"
+msgstr[0] "%1$d case · worth %2$d points"
+msgstr[1] "%1$d cases · worth %2$d points"
+
+msgid "%1$d botón · vale %2$d puntos"
+msgid_plural "%1$d botones · vale %2$d puntos"
+msgstr[0] "%1$d button · worth %2$d points"
+msgstr[1] "%1$d buttons · worth %2$d points"

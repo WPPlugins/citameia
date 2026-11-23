@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.59.2
+Stable tag: 1.60.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,20 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.60.0 =
+* El plugin ahora se muestra en inglés en TODOS los idiomas ingleses, no
+  solo en English (United States). Antes, un sitio en English (UK),
+  (Australia), (Canadá), (Sudáfrica) o cualquier otra variante no
+  encontraba el archivo de traducción y se quedaba con las cadenas
+  originales en español. Si instalaste CítameIA y te apareció en
+  español, era esto.
+* Para los idiomas que no son español ni inglés, el plugin ahora usa el
+  inglés en lugar de caer al español. Si algún día existe una traducción
+  propia para ese idioma, se respeta esa.
+* Traducidas al inglés las 161 cadenas de la pestaña "Listo para
+  agentes", que se habían quedado fuera en la 1.59.0. La traducción al
+  inglés vuelve a estar completa.
 
 = 1.59.2 =
 * Corregido: el botón de arreglar el texto alternativo no escribía nada

@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.59.2
+ * Version: 1.60.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -50,12 +50,65 @@ if ( !defined( 'ABSPATH' ) ) {
     // No acceso directo.
 }
 /**
- * Nota: no se necesita load_plugin_textdomain() aquí. Desde WordPress 4.6,
- * las traducciones se cargan automáticamente desde la carpeta indicada en
- * "Domain Path" (arriba, /languages), siempre que el Text Domain coincida
- * con el slug del plugin — ambas condiciones ya se cumplen en este archivo.
+ * =========================================================
+ * IDIOMA
+ * =========================================================
+ * Desde WordPress 4.6 las traducciones se cargan solas desde la carpeta
+ * de "Domain Path", pero solo cuando existe un archivo con el nombre
+ * EXACTO del idioma del sitio. Nosotros solo traemos citameia-en_US.mo,
+ * así que un sitio en English (UK), (Australia), (Canadá) o (Sudáfrica)
+ * no encontraba nada y se quedaba con las cadenas originales, que están
+ * en español. A quien instalaba el plugin desde una ficha en inglés le
+ * aparecía una pantalla en español.
+ *
+ * Por eso aquí sí llamamos a load_plugin_textdomain(): es la única vía
+ * que pasa por el filtro 'plugin_locale', y ese filtro es el que nos
+ * deja redirigir un idioma sin archivo al que sí tenemos. La carga
+ * automática no sirve para esto, porque descarta el idioma antes de que
+ * ningún filtro alcance a intervenir.
  */
-define( 'CITAMEIA_VERSION', '1.59.2' );
+add_action( 'init', 'citameia_cargar_idioma' );
+function citameia_cargar_idioma() {
+    load_plugin_textdomain( 'citameia', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+
+/**
+ * ¿Tenemos un archivo de traducción para este idioma? Miramos tanto la
+ * carpeta global de WordPress —donde aterrizan las traducciones de la
+ * comunidad— como la del propio plugin.
+ */
+function citameia_hay_traduccion(  $locale  ) {
+    $archivo = 'citameia-' . $locale . '.mo';
+    return file_exists( WP_LANG_DIR . '/plugins/' . $archivo ) || file_exists( plugin_dir_path( __FILE__ ) . 'languages/' . $archivo );
+}
+
+add_filter(
+    'plugin_locale',
+    'citameia_plugin_locale',
+    10,
+    2
+);
+function citameia_plugin_locale(  $locale, $domain  ) {
+    if ( 'citameia' !== $domain || 'en_US' === $locale ) {
+        return $locale;
+    }
+    // El idioma original del plugin es el español: cualquier variante ya
+    // lee las cadenas tal como están escritas en el código.
+    if ( 0 === strpos( $locale, 'es' ) ) {
+        return $locale;
+    }
+    // Si de verdad existe una traducción para este idioma, se respeta.
+    // Así no estorbamos el día que la comunidad traduzca el plugin.
+    if ( citameia_hay_traduccion( $locale ) ) {
+        return $locale;
+    }
+    // Y si no la hay, inglés antes que español. Un sitio en alemán o en
+    // francés se defiende mucho mejor con el inglés, que es el idioma
+    // franco del panel de WordPress.
+    return 'en_US';
+}
+
+define( 'CITAMEIA_VERSION', '1.60.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
