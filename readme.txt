@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.61.1
+Stable tag: 1.61.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,20 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.61.2 =
+* Los acentos del llms.txt y del llms-full.txt le llegaban rotos a quien
+  leyera los archivos. El contenido siempre estuvo bien; lo que faltaba
+  era que el servidor declarara la codificación: entrega los .txt sin
+  decir que están en UTF-8, y entonces quien los lee supone otra cosa y
+  parte cada acento en dos caracteres. No es cosmético, porque varias
+  librerías muy usadas para descargar páginas hacen justo eso. Ahora el
+  plugin añade esa regla al .htaccess él solo al generar los archivos, y
+  la retira si lo desactivas. En servidores nginx, donde no hay
+  .htaccess, muestra el fragmento equivalente para que lo pegues.
+* La pantalla de llms.txt numeraba sus secciones 1, 2, 4, 3, 5.
+* El aviso de "Archivo físico generado" salía pegado al lado del título
+  de su sección en vez de debajo.
 
 = 1.61.1 =
 * Los avisos del llms-full.txt salían al principio de la pantalla,

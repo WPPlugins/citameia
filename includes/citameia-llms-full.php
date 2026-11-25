@@ -556,6 +556,11 @@ function citameia_llms_full_generar() {
 
 	if ( false !== $escrito ) {
 		update_option( 'citameia_llms_full_nuestro', true, false );
+		// Igual que con el llms.txt: a partir de aquí lo sirve el servidor
+		// web, que entrega los .txt sin declarar la codificación.
+		if ( function_exists( 'citameia_charset_asegurar' ) ) {
+			citameia_charset_asegurar();
+		}
 	}
 
 	wp_safe_redirect( add_query_arg(

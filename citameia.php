@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.61.1
+ * Version: 1.61.2
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -108,7 +108,7 @@ function citameia_plugin_locale(  $locale, $domain  ) {
     return 'en_US';
 }
 
-define( 'CITAMEIA_VERSION', '1.61.1' );
+define( 'CITAMEIA_VERSION', '1.61.2' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -538,6 +538,12 @@ function geo_radar_activate() {
         citameia_llms_full_rewrite();
     }
     flush_rewrite_rules();
+    // Quien ya tenía generado el llms.txt de antes arrastra el problema del
+    // charset sin saberlo, y no va a volver a generarlo solo para arreglarlo.
+    // Si hay archivos publicados, se le pone la regla al activar.
+    if ( function_exists( 'citameia_charset_hay_archivos' ) && citameia_charset_hay_archivos() ) {
+        citameia_charset_asegurar();
+    }
     // Fecha de activación, solo la primera vez — la usa el aviso de
     // reseña de más abajo para saber cuándo ya lleva suficiente tiempo
     // usando el plugin como para tener una opinión real que dar.
@@ -647,6 +653,11 @@ function citameia_manejar_ocultar_aviso_resena() {
 // linter sobre código que nunca se ejecuta.
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- prefijo legacy 'geo_radar_' (nombre original del plugin antes de renombrarse a CítameIA). Se deja sin cambiar a propósito: es un prefijo lo bastante específico para no chocar con otros plugins, y renombrar ~29 funciones usadas en todo el archivo tendría un riesgo real de romper algo por un solo nombre mal escrito, a cambio de un beneficio puramente cosmético.
 function geo_radar_deactivate() {
+    // Si alguien apaga el plugin no tiene por qué quedarse con reglas
+    // nuestras metidas en su servidor.
+    if ( function_exists( 'citameia_charset_quitar' ) ) {
+        citameia_charset_quitar();
+    }
     flush_rewrite_rules();
     wp_clear_scheduled_hook( 'citameia_prune_crawler_log' );
     wp_clear_scheduled_hook( 'citameia_weekly_score_snapshot' );
@@ -4417,6 +4428,11 @@ function geo_radar_generate_llms_file() {
     $path = trailingslashit( ABSPATH ) . 'llms.txt';
     // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, PluginCheck.CodeAnalysis.WriteFile.ABSPATHDetected -- llms.txt debe vivir en la raíz del sitio (https://tudominio.com/llms.txt), igual que robots.txt; wp_upload_dir() no serviría porque no queda en la raíz. Ya hay una ruta de respaldo (rewrite) que sirve el contenido dinámicamente si esta escritura falla por permisos del hosting.
     $written = @file_put_contents( $path, $content );
+    // El archivo lo sirve el servidor web, no WordPress, así que hay que
+    // declararle el charset o los acentos llegan rotos a quien lo lea.
+    if ( false !== $written && function_exists( 'citameia_charset_asegurar' ) ) {
+        citameia_charset_asegurar();
+    }
     $redirect = add_query_arg( array(
         'page'   => 'citameia-llms',
         'status' => ( $written !== false ? 'ok' : 'error' ),
@@ -4502,7 +4518,7 @@ function geo_radar_render_llms_page() {
 			<?php 
     if ( $exists ) {
         ?>
-				<div class="notice notice-success" style="padding:12px 14px;">
+				<div class="notice notice-success inline" style="padding:12px 14px;">
 					<p style="margin:0;"><strong><?php 
         esc_html_e( 'Archivo físico generado.', 'citameia' );
         ?></strong> <a href="<?php 
@@ -4531,6 +4547,9 @@ function geo_radar_render_llms_page() {
 			<?php 
     }
     ?>
+			<?php 
+    citameia_charset_render_aviso();
+    ?>
 		</div>
 
 		<form method="post" action="<?php 
@@ -4554,7 +4573,7 @@ function geo_radar_render_llms_page() {
 			</div>
 
 			<div class="citameia-step-card">
-				<div class="citameia-step-head"><span class="citameia-step-num">4</span><h2><?php 
+				<div class="citameia-step-head"><span class="citameia-step-num">3</span><h2><?php 
     esc_html_e( 'Vista previa del contenido actual', 'citameia' );
     ?></h2></div>
 				<pre class="geo-radar-code"><?php 
@@ -4574,7 +4593,7 @@ function geo_radar_render_llms_page() {
 		</form>
 
 		<div class="citameia-step-card">
-			<div class="citameia-step-head"><span class="citameia-step-num">3</span><h2><?php 
+			<div class="citameia-step-head"><span class="citameia-step-num">4</span><h2><?php 
     esc_html_e( 'Enlaces adicionales', 'citameia' );
     ?></h2></div>
 			<p class="description"><?php 
@@ -7222,3 +7241,9 @@ require_once CITAMEIA_PATH . 'includes/citameia-agentes.php';
  * Se carga al final por la misma razón que los otros dos.
  */
 require_once CITAMEIA_PATH . 'includes/citameia-llms-full.php';
+/**
+ * La declaración del charset de los archivos .txt de la raíz. Va aparte
+ * porque toca el .htaccess y conviene poder leer de un tirón qué escribe,
+ * en qué servidores y cómo se deshace.
+ */
+require_once CITAMEIA_PATH . 'includes/citameia-charset.php';
