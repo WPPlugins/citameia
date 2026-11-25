@@ -370,6 +370,14 @@ function citameia_llms_full_nodo_a_markdown( $nodo ) {
  * @return string Bloque en Markdown, o cadena vacía si no hay nada que decir.
  */
 function citameia_llms_full_bloque( $post ) {
+	// Segunda barrera, por si una entrada llegó por el filtro
+	// citameia_llms_full_entradas en vez de por la selección de arriba.
+	// Publicar el texto de una página protegida es un fallo que no se nota
+	// hasta que ya está en la raíz del sitio, así que se comprueba dos veces.
+	if ( ! citameia_llms_entrada_publicable( $post ) ) {
+		return '';
+	}
+
 	$titulo = get_the_title( $post->ID );
 	if ( '' === trim( (string) $titulo ) ) {
 		$titulo = ucwords( str_replace( array( '-', '_' ), ' ', $post->post_name ) );
@@ -434,12 +442,23 @@ function citameia_llms_full_entradas() {
 		? citameia_slugs_paginas_de_utilidad()
 		: array();
 
+	$excluidas = citameia_llms_full_excluidas();
+
 	$entradas = array();
 	$vistos   = array();
 
-	$agregar = function( $lista ) use ( &$entradas, &$vistos, $excluidos ) {
+	$agregar = function( $lista ) use ( &$entradas, &$vistos, $excluidos, $excluidas ) {
 		foreach ( (array) $lista as $p ) {
 			if ( isset( $vistos[ $p->ID ] ) || in_array( $p->post_name, $excluidos, true ) ) {
+				continue;
+			}
+			// Una página protegida con contraseña tiene estado 'publish', así
+			// que llega hasta aquí: sin esta comprobación su texto acabaría
+			// publicado entero en la raíz del sitio.
+			if ( ! citameia_llms_entrada_publicable( $p ) ) {
+				continue;
+			}
+			if ( in_array( (int) $p->ID, $excluidas, true ) ) {
 				continue;
 			}
 			$vistos[ $p->ID ] = true;
@@ -633,6 +652,15 @@ function citameia_llms_full_generar() {
 
 	$forzar = ! empty( $_POST['citameia_llms_full_forzar'] );
 
+	// Las páginas excluidas se guardan antes de construir, para que lo que
+	// se genere ya refleje lo que el usuario acaba de marcar. Se guarda
+	// siempre, incluso vacío: un arreglo vacío es una decisión ("no quiero
+	// excluir nada") y tiene que poder sustituir a las sugerencias.
+	$excluidas = isset( $_POST['citameia_llms_full_excluidas'] )
+		? array_map( 'absint', (array) wp_unslash( $_POST['citameia_llms_full_excluidas'] ) )
+		: array();
+	update_option( CITAMEIA_LLMS_FULL_EXCLUIDAS_OPTION, array_values( array_filter( $excluidas ) ), false );
+
 	if ( citameia_llms_full_es_ajeno() && ! $forzar ) {
 		wp_safe_redirect( add_query_arg(
 			array( 'page' => 'citameia-llms', 'full' => 'ajeno' ),
@@ -660,6 +688,63 @@ function citameia_llms_full_generar() {
 		admin_url( 'admin.php' )
 	) );
 	exit;
+}
+
+/* ─── Páginas excluidas ───────────────────────────────────────── */
+
+/** Opción donde se guardan los IDs excluidos. */
+define( 'CITAMEIA_LLMS_FULL_EXCLUIDAS_OPTION', 'citameia_llms_full_excluidas' );
+
+/**
+ * Páginas que el usuario decidió dejar fuera del texto completo.
+ *
+ * Siguen apareciendo en el llms.txt: el índice anuncia qué hay y dónde, y
+ * eso vale también para un aviso de privacidad o para una herramienta.
+ * Lo que no tiene sentido es volcar su texto en el archivo completo,
+ * porque nadie va a citar unas condiciones de uso, y porque una página
+ * que en realidad es una aplicación solo aporta las etiquetas de sus
+ * campos y sus mensajes vacíos.
+ *
+ * La primera vez, antes de que el usuario guarde nada, se sugieren las
+ * dos que el propio WordPress ya tiene identificadas: la de privacidad y,
+ * si hay WooCommerce, la de términos. Son suposiciones, y por eso se ven
+ * marcadas en la pantalla: en cuanto guarda, manda lo que él eligió.
+ *
+ * @return int[]
+ */
+function citameia_llms_full_excluidas() {
+	$guardado = get_option( CITAMEIA_LLMS_FULL_EXCLUIDAS_OPTION, null );
+
+	if ( null === $guardado ) {
+		$sugeridas = array();
+		$privacidad = (int) get_option( 'wp_page_for_privacy_policy' );
+		if ( $privacidad > 0 ) {
+			$sugeridas[] = $privacidad;
+		}
+		$terminos = (int) get_option( 'woocommerce_terms_page_id' );
+		if ( $terminos > 0 ) {
+			$sugeridas[] = $terminos;
+		}
+		return $sugeridas;
+	}
+
+	return array_values( array_filter( array_map( 'intval', (array) $guardado ) ) );
+}
+
+/**
+ * Las páginas entre las que se puede elegir, ordenadas como el sitio las
+ * ordena. Solo páginas: una entrada o un producto es justo el contenido
+ * que se quiere dentro, y llenar la lista con cientos de ellos haría la
+ * pantalla inservible.
+ *
+ * @return WP_Post[]
+ */
+function citameia_llms_full_paginas_elegibles() {
+	$paginas = get_pages( array( 'sort_column' => 'menu_order,post_title' ) );
+	if ( function_exists( 'citameia_llms_solo_publicables' ) ) {
+		$paginas = citameia_llms_solo_publicables( $paginas );
+	}
+	return $paginas;
 }
 
 /**
@@ -771,6 +856,42 @@ function citameia_llms_full_render_tarjeta() {
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="citameia_generar_llms_full">
 			<?php wp_nonce_field( 'citameia_generar_llms_full', 'citameia_llms_full_nonce' ); ?>
+
+			<?php
+			$paginas    = citameia_llms_full_paginas_elegibles();
+			$excluidas  = citameia_llms_full_excluidas();
+			$sin_guardar = ( null === get_option( CITAMEIA_LLMS_FULL_EXCLUIDAS_OPTION, null ) );
+			?>
+			<?php if ( ! empty( $paginas ) ) : ?>
+				<details style="margin:16px 0;border:1px solid #dcdcde;border-radius:6px;padding:10px 14px;">
+					<summary style="cursor:pointer;font-weight:600;">
+						<?php
+						printf(
+							/* translators: %d: cuántas páginas están excluidas ahora mismo */
+							esc_html( _n( 'Páginas que no entran al texto completo (%d)', 'Páginas que no entran al texto completo (%d)', count( $excluidas ), 'citameia' ) ),
+							count( $excluidas )
+						);
+						?>
+					</summary>
+					<p class="description" style="margin:10px 0;">
+						<?php esc_html_e( 'Lo que marques sale del llms-full.txt, pero sigue apareciendo en el llms.txt de arriba: el índice dice qué hay y dónde, y eso vale para cualquier página. Suele convenir marcar el aviso de privacidad, los términos y cualquier página que en realidad sea una herramienta o un formulario — de ésas solo se copiarían las etiquetas de sus campos.', 'citameia' ); ?>
+					</p>
+					<?php if ( $sin_guardar && ! empty( $excluidas ) ) : ?>
+						<p class="description" style="margin:10px 0;">
+							<em><?php esc_html_e( 'Las que ves marcadas son una sugerencia, tomada de lo que ya tienes configurado en WordPress. En cuanto generes, manda lo que elijas aquí.', 'citameia' ); ?></em>
+						</p>
+					<?php endif; ?>
+					<div style="max-height:260px;overflow:auto;padding:4px 0;">
+						<?php foreach ( $paginas as $pagina ) : ?>
+							<label style="display:block;padding:3px 0;">
+								<input type="checkbox" name="citameia_llms_full_excluidas[]" value="<?php echo esc_attr( $pagina->ID ); ?>"
+									<?php checked( in_array( (int) $pagina->ID, $excluidas, true ) ); ?>>
+								<?php echo esc_html( $pagina->post_title ); ?>
+							</label>
+						<?php endforeach; ?>
+					</div>
+				</details>
+			<?php endif; ?>
 
 			<?php if ( $ajeno ) : ?>
 				<p style="margin:12px 0;">

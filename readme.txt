@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.61.3
+Stable tag: 1.62.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,37 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.62.0 =
+* Nuevo: puedes elegir qué páginas no entran al llms-full.txt. La lista
+  está dentro de la sección del archivo completo, y el mismo botón de
+  generar guarda lo que marques.
+* Lo que excluyas sigue apareciendo en el llms.txt: el índice dice qué
+  hay y dónde, y eso vale para cualquier página. Lo que no aporta es
+  volcar su texto en el archivo completo.
+* Para qué sirve: un aviso de privacidad o unas condiciones de uso se
+  llevan buena parte del tope de tamaño y nadie los va a citar. Y una
+  página que en realidad es una herramienta o un formulario solo aporta
+  las etiquetas de sus campos y sus mensajes vacíos — un modelo que la
+  lea no aprende qué hace, sino un revoltijo de estados que en pantalla
+  nunca se ven a la vez.
+* La primera vez vienen sugeridas la página de privacidad y, si usas
+  WooCommerce, la de términos, tomadas de lo que ya tienes configurado.
+  Son solo una sugerencia: en cuanto generes, manda lo que elijas.
+
+= 1.61.4 =
+* Importante. Las páginas y entradas protegidas con contraseña salían en
+  el llms.txt y, desde la 1.61.0, con su texto completo en el
+  llms-full.txt. Los dos son archivos públicos en la raíz del sitio, así
+  que contenido que habías decidido proteger quedaba legible para
+  cualquiera y servido a los rastreadores de IA. En WordPress una entrada
+  protegida tiene estado "publicada" — lo que la protege es su campo de
+  contraseña, que se comprueba al pintarla, no al consultarla — y por eso
+  pasaba los filtros. Ya no entran en ninguno de los dos archivos.
+* Si tienes páginas protegidas, vuelve a generar los dos archivos para
+  que salgan de ellos.
+* Las entradas privadas nunca estuvieron afectadas: ésas sí quedaban
+  fuera.
 
 = 1.61.3 =
 * En páginas bilingües que publican las dos versiones de cada frase y

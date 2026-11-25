@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.61.3
+ * Version: 1.62.0
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -108,7 +108,7 @@ function citameia_plugin_locale(  $locale, $domain  ) {
     return 'en_US';
 }
 
-define( 'CITAMEIA_VERSION', '1.61.3' );
+define( 'CITAMEIA_VERSION', '1.62.0' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -4284,6 +4284,60 @@ function citameia_get_llms_enlaces_manuales() {
     return ( is_array( $enlaces ) ? $enlaces : array() );
 }
 
+/**
+ * ¿Puede esta entrada salir en un archivo público de la raíz del sitio?
+ *
+ * El llms.txt y el llms-full.txt se publican en la raíz, sin sesión y sin
+ * ninguna comprobación: cualquiera que pida la URL los lee, y los
+ * rastreadores de IA son precisamente el público al que van dirigidos.
+ * Así que lo que entre ahí tiene que ser contenido que el dueño del sitio
+ * ya haya decidido enseñarle a cualquiera.
+ *
+ * El caso que motiva esta función son las páginas protegidas con
+ * contraseña. En WordPress su estado es 'publish' — lo que las protege es
+ * el campo post_password, que se comprueba al pintarlas, no al
+ * consultarlas. Un filtro por post_status las deja pasar, y su texto
+ * acababa publicado entero. Las de estado 'private' nunca entraron,
+ * porque ésas sí quedan fuera del filtro.
+ *
+ * Esta función vive en el archivo principal a propósito: la usan los dos
+ * generadores, y no quiero que dependa de que un include se haya cargado.
+ *
+ * @param int|WP_Post $post Entrada a juzgar.
+ * @return bool
+ */
+function citameia_llms_entrada_publicable(  $post  ) {
+    $post = get_post( $post );
+    if ( !$post instanceof WP_Post ) {
+        return false;
+    }
+    if ( 'publish' !== $post->post_status ) {
+        return false;
+    }
+    if ( '' !== (string) $post->post_password ) {
+        return false;
+    }
+    /**
+     * Permite afinar qué entradas pueden salir en los archivos públicos.
+     *
+     * Devolver false saca una entrada del llms.txt y del llms-full.txt.
+     *
+     * @param bool    $publicable Si puede publicarse.
+     * @param WP_Post $post       Entrada.
+     */
+    return (bool) apply_filters( 'citameia_llms_entrada_publicable', true, $post );
+}
+
+/**
+ * Filtra una lista de entradas dejando solo las publicables.
+ *
+ * @param array $entradas Lista de WP_Post.
+ * @return array
+ */
+function citameia_llms_solo_publicables(  $entradas  ) {
+    return array_values( array_filter( (array) $entradas, 'citameia_llms_entrada_publicable' ) );
+}
+
 function geo_radar_build_llms_content() {
     $s = geo_radar_get_settings();
     $lines = array();
@@ -4321,10 +4375,12 @@ function geo_radar_build_llms_content() {
     // publicadas del sitio. Mismo criterio que usa "Salud para agentes"
     // para no marcarlas como contenido mal etiquetado.
     $slugs_excluidos = citameia_slugs_paginas_de_utilidad();
-    $pages = get_pages( array(
+    // Solo lo que el dueño del sitio ya enseña a cualquiera: una página
+    // protegida con contraseña tiene estado 'publish' y se colaría aquí.
+    $pages = citameia_llms_solo_publicables( get_pages( array(
         'sort_column' => 'menu_order',
         'number'      => 15,
-    ) );
+    ) ) );
     foreach ( $pages as $p ) {
         if ( in_array( $p->post_name, $slugs_excluidos, true ) ) {
             continue;
@@ -4337,10 +4393,10 @@ function geo_radar_build_llms_content() {
         }
         $lines[] = '- [' . $titulo_pagina . '](' . get_permalink( $p->ID ) . ')';
     }
-    $recent = get_posts( array(
+    $recent = citameia_llms_solo_publicables( get_posts( array(
         'numberposts' => 10,
         'post_status' => 'publish',
-    ) );
+    ) ) );
     if ( !empty( $recent ) ) {
         $lines[] = '';
         $lines[] = '## ' . __( 'Contenido reciente', 'citameia' );
@@ -4358,27 +4414,27 @@ function geo_radar_build_llms_content() {
         // nada a mano. Con el orden alfabético que había antes, los
         // primeros 20 por alfabeto no tenían ninguna relación con qué tan
         // importantes son de verdad esos productos.
-        $productos_llms = get_posts( array(
+        $productos_llms = citameia_llms_solo_publicables( get_posts( array(
             'post_type'   => 'product',
             'post_status' => 'publish',
             'numberposts' => 20,
             'meta_key'    => 'total_sales',
             'orderby'     => 'meta_value_num',
             'order'       => 'DESC',
-        ) );
+        ) ) );
         // Respaldo: si hay menos de 20 con ventas registradas (tienda nueva,
         // o productos sin ese meta), se completa con el resto en orden
         // alfabético, sin repetir los que ya entraron por ventas.
         if ( count( $productos_llms ) < 20 ) {
             $ids_ya_incluidos = wp_list_pluck( $productos_llms, 'ID' );
-            $relleno = get_posts( array(
+            $relleno = citameia_llms_solo_publicables( get_posts( array(
                 'post_type'    => 'product',
                 'post_status'  => 'publish',
                 'numberposts'  => 20 - count( $productos_llms ),
                 'orderby'      => 'title',
                 'order'        => 'ASC',
                 'post__not_in' => $ids_ya_incluidos,
-            ) );
+            ) ) );
             $productos_llms = array_merge( $productos_llms, $relleno );
         }
         if ( !empty( $productos_llms ) ) {
