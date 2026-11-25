@@ -90,6 +90,86 @@ function citameia_llms_full_html_a_markdown( $html ) {
 }
 
 /**
+ * El idioma del sitio, reducido a su subetiqueta principal: de "es-MX"
+ * devuelve "es".
+ *
+ * @return string
+ */
+function citameia_llms_full_idioma_sitio() {
+	static $idioma = null;
+	if ( null !== $idioma ) {
+		return $idioma;
+	}
+	$loc    = strtolower( str_replace( '_', '-', (string) get_bloginfo( 'language' ) ) );
+	$guion  = strpos( $loc, '-' );
+	$idioma = false === $guion ? $loc : substr( $loc, 0, $guion );
+	return $idioma;
+}
+
+/**
+ * Subetiqueta principal del atributo lang de un elemento, o cadena vacía.
+ *
+ * @param DOMNode $nodo Nodo.
+ * @return string
+ */
+function citameia_llms_full_lang_de( $nodo ) {
+	if ( ! $nodo instanceof DOMElement || ! $nodo->hasAttribute( 'lang' ) ) {
+		return '';
+	}
+	$lang  = strtolower( trim( str_replace( '_', '-', $nodo->getAttribute( 'lang' ) ) ) );
+	$guion = strpos( $lang, '-' );
+	return false === $guion ? $lang : substr( $lang, 0, $guion );
+}
+
+/**
+ * ¿Es este elemento la versión en otro idioma de algo que ya está en el
+ * idioma del sitio?
+ *
+ * Muchas páginas bilingües publican las dos versiones de cada frase una
+ * junto a la otra y esconden la que no toca desde la hoja de estilos:
+ *
+ *     <h2>
+ *       <span lang="es">¿En qué te podemos ayudar?</span>
+ *       <span lang="en">How can we help?</span>
+ *     </h2>
+ *
+ * Leído del marcado, eso sale pegado — "¿En qué te podemos ayudar?How can
+ * we help?" — y así es como le llega al modelo. No sirve mirar si el
+ * elemento está oculto, porque la ocultación vive en el CSS y aquí solo
+ * tenemos el árbol del documento.
+ *
+ * La condición es deliberadamente estrecha: hace falta que haya un
+ * hermano en el idioma del sitio. Un elemento en otro idioma que esté
+ * solo no se toca, porque entonces no es una traducción repetida sino
+ * contenido de verdad: una cita, un término, el título de un libro.
+ *
+ * @param DOMNode $nodo Nodo a juzgar.
+ * @return bool
+ */
+function citameia_llms_full_es_traduccion_repetida( $nodo ) {
+	$lang = citameia_llms_full_lang_de( $nodo );
+	if ( '' === $lang || $lang === citameia_llms_full_idioma_sitio() ) {
+		return false;
+	}
+
+	$padre = $nodo->parentNode;
+	if ( ! $padre instanceof DOMNode ) {
+		return false;
+	}
+
+	foreach ( $padre->childNodes as $hermano ) {
+		if ( $hermano === $nodo ) {
+			continue;
+		}
+		if ( citameia_llms_full_lang_de( $hermano ) === citameia_llms_full_idioma_sitio() ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
  * Recorre un nodo y devuelve su equivalente en Markdown.
  *
  * @param DOMNode $nodo Nodo a convertir.
@@ -103,6 +183,18 @@ function citameia_llms_full_nodo_a_markdown( $nodo ) {
 	}
 
 	if ( XML_ELEMENT_NODE !== $nodo->nodeType ) {
+		return '';
+	}
+
+	/**
+	 * Permite desactivar el descarte de traducciones repetidas, para un
+	 * sitio donde las dos versiones sí tengan que salir en el archivo.
+	 *
+	 * @param bool    $descartar Si se descartan.
+	 * @param DOMNode $nodo      Nodo en cuestión.
+	 */
+	if ( apply_filters( 'citameia_llms_full_descartar_traducciones', true, $nodo )
+		&& citameia_llms_full_es_traduccion_repetida( $nodo ) ) {
 		return '';
 	}
 

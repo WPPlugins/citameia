@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.61.2
+Stable tag: 1.61.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,19 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.61.3 =
+* En páginas bilingües que publican las dos versiones de cada frase y
+  esconden una desde la hoja de estilos, el llms-full.txt salía con los
+  dos idiomas pegados: "¿En qué te podemos ayudar?How can we help?". El
+  marcado trae las dos y el archivo se armaba del marcado, así que lo
+  que leía un modelo eran frases dobles.
+* Ahora, cuando un elemento viene marcado con lang en otro idioma y
+  tiene al lado su equivalente en el idioma del sitio, se queda solo el
+  del sitio. La condición es estrecha a propósito: un texto en otro
+  idioma que esté solo no se toca, porque entonces no es una traducción
+  repetida sino contenido real — una cita, un término técnico, el título
+  de un libro.
 
 = 1.61.2 =
 * Los acentos del llms.txt y del llms-full.txt le llegaban rotos a quien
