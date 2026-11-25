@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.60.0
+Stable tag: 1.61.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,6 +17,7 @@ CítameIA automates the technical GEO (Generative Engine Optimization) and AEO (
 * Automatically generates schema.org markup (Organization/LocalBusiness, WebSite, Article, Product) across your site.
 * `[citameia_faq]` shortcode to create FAQs that display on screen AND generate FAQPage schema.
 * Generates and serves an llms.txt file with your business information in a format AI engines can read directly.
+* Generates an llms-full.txt file: the full text of your pages already converted to Markdown, so an AI model can read your whole site in one request instead of crawling page by page through HTML, menus, scripts and cookie notices. Includes price, availability and SKU for WooCommerce products, with a size cap that puts your most important pages first.
 * Audit panel with a "citability score" and an actionable checklist.
 * Content citability analyzer: paste text or a URL and get a score on 3 signals AI engines look for (direct answers, scannable structure, right length for the content type), with concrete suggestions to fix each one. Optionally compare your results against a competitor tested with the same question.
 * IndexNow (opt-in): notifies Bing and other participating search engines the moment you publish or update a page, instead of waiting for them to crawl it. Since ChatGPT's web search relies largely on Bing's index, this shortens the time between publishing and being findable by AI search. Detects Yoast SEO Premium, Rank Math, SEOPress and other IndexNow plugins and pauses itself to avoid double submissions.
@@ -89,6 +90,30 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.61.1 =
+* Los avisos del llms-full.txt salían al principio de la pantalla,
+  pegados al primer encabezado, como si hablaran del llms.txt. Ahora
+  van dentro de su propia sección.
+* Cuando el archivo de la raíz lo puso otro plugin, la pantalla decía
+  "Archivo generado" con las cifras de la última generación nuestra.
+  Ahora avisa de que lo publicado no es lo que genera CítameIA.
+
+= 1.61.0 =
+* Nuevo: archivo llms-full.txt, con el texto completo de tus páginas ya
+  convertido a Markdown. El llms.txt es el índice (qué hay y dónde);
+  este es el contenido, para que un modelo no tenga que ir página por
+  página descargando HTML con menús, scripts y avisos de cookies.
+* Se genera desde la pantalla de llms.txt, igual que el otro, y queda
+  en la raíz del sitio. Si el hosting no deja escribir ahí, la URL
+  sigue respondiendo con la versión dinámica.
+* Tiene un tope de tamaño (1 MB) para que un sitio con cientos de
+  entradas no genere un archivo inservible. Cuando no cabe todo, entra
+  lo más importante primero (páginas, productos más vendidos, entradas
+  recientes), se corta entre entradas y el propio archivo avisa.
+* En productos de WooCommerce incluye precio, disponibilidad y SKU.
+* Si ya hay un llms-full.txt en la raíz que puso otro plugin, no se
+  pisa: se avisa y hay que confirmar el reemplazo.
 
 = 1.60.0 =
 * El plugin ahora se muestra en inglés en TODOS los idiomas ingleses, no

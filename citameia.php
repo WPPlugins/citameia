@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.60.0
+ * Version: 1.61.1
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -108,7 +108,7 @@ function citameia_plugin_locale(  $locale, $domain  ) {
     return 'en_US';
 }
 
-define( 'CITAMEIA_VERSION', '1.60.0' );
+define( 'CITAMEIA_VERSION', '1.61.1' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -531,6 +531,12 @@ function geo_radar_activate() {
         add_option( CITAMEIA_OPTION, $defaults );
     }
     geo_radar_register_rewrite();
+    // La regla del llms-full.txt vive en su propio archivo, que en la
+    // activación todavía no se ha cargado; se registra aquí a mano para
+    // que el flush de abajo la recoja y la URL responda desde el principio.
+    if ( function_exists( 'citameia_llms_full_rewrite' ) ) {
+        citameia_llms_full_rewrite();
+    }
     flush_rewrite_rules();
     // Fecha de activación, solo la primera vez — la usa el aviso de
     // reseña de más abajo para saber cuándo ya lleva suficiente tiempo
@@ -4639,6 +4645,10 @@ function geo_radar_render_llms_page() {
     ?>
 			</form>
 		</div>
+
+		<?php 
+    citameia_llms_full_render_tarjeta();
+    ?>
 	</div>
 	<?php 
 }
@@ -7206,3 +7216,9 @@ require_once CITAMEIA_PATH . 'includes/citameia-indexnow.php';
  * Pro y citameia_is_pro(), que se definen arriba en este archivo.
  */
 require_once CITAMEIA_PATH . 'includes/citameia-agentes.php';
+/**
+ * El llms-full.txt también vive aparte: el conversor de HTML a Markdown
+ * son unas doscientas líneas que no tienen por qué engordar este archivo.
+ * Se carga al final por la misma razón que los otros dos.
+ */
+require_once CITAMEIA_PATH . 'includes/citameia-llms-full.php';
