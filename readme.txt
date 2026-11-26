@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.62.0
+Stable tag: 1.62.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,17 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.62.1 =
+* En páginas bilingües, la versión en el otro idioma se descartaba solo
+  cuando estaba justo al lado de la del idioma del sitio. No bastaba:
+  es común publicar cada idioma en su propia lista o en su propio
+  bloque, y entonces los elementos ingleses solo tienen hermanos
+  ingleses y no hay con qué compararlos.
+* Ahora un contenedor sin marca de idioma hereda el de sus hijos cuando
+  todos coinciden, así que la comparación ocurre en el nivel donde las
+  dos versiones sí son hermanas. Se exige unanimidad: un contenedor con
+  idiomas mezclados no es de ninguno y no se toca.
 
 = 1.62.0 =
 * Nuevo: puedes elegir qué páginas no entran al llms-full.txt. La lista

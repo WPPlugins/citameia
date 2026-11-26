@@ -122,6 +122,67 @@ function citameia_llms_full_lang_de( $nodo ) {
 }
 
 /**
+ * El idioma de un elemento, contando el de sus hijos cuando él no lo
+ * declara.
+ *
+ * Hace falta porque las páginas bilingües no siempre marcan el envoltorio.
+ * Un caso real, de una lista de pasos publicada en los dos idiomas:
+ *
+ *     <ul><li lang="es">…</li><li lang="es">…</li></ul>
+ *     <ul><li lang="en">…</li><li lang="en">…</li></ul>
+ *
+ * Los <li> ingleses solo tienen hermanos ingleses, así que mirando solo a
+ * los hermanos nunca se descubre que son la traducción: el que tiene al
+ * lado la versión española es el <ul>, y el <ul> no lleva marca. Dándole
+ * al <ul> el idioma que comparten todos sus hijos, la comparación vuelve
+ * a funcionar en el nivel donde las dos versiones sí son hermanas.
+ *
+ * Se exige unanimidad a propósito. Un contenedor donde conviven idiomas
+ * distintos no es "de" ninguno, y adivinarle uno acabaría borrando
+ * contenido legítimo.
+ *
+ * @param DOMNode $nodo  Nodo.
+ * @param int     $hondo Profundidad ya recorrida, para no irse al fondo
+ *                       del documento en páginas muy anidadas.
+ * @return string
+ */
+function citameia_llms_full_lang_efectivo( $nodo, $hondo = 0 ) {
+	$propio = citameia_llms_full_lang_de( $nodo );
+	if ( '' !== $propio ) {
+		return $propio;
+	}
+	if ( $hondo >= 3 || ! $nodo instanceof DOMElement ) {
+		return '';
+	}
+
+	$comun = null;
+	foreach ( $nodo->childNodes as $hijo ) {
+		if ( XML_TEXT_NODE === $hijo->nodeType ) {
+			// Texto suelto con letras significa que el contenedor tiene
+			// algo propio, no solo la traducción de sus hijos.
+			if ( '' !== trim( $hijo->nodeValue ) ) {
+				return '';
+			}
+			continue;
+		}
+		if ( XML_ELEMENT_NODE !== $hijo->nodeType ) {
+			continue;
+		}
+		$suyo = citameia_llms_full_lang_efectivo( $hijo, $hondo + 1 );
+		if ( '' === $suyo ) {
+			return '';
+		}
+		if ( null === $comun ) {
+			$comun = $suyo;
+		} elseif ( $comun !== $suyo ) {
+			return '';
+		}
+	}
+
+	return null === $comun ? '' : $comun;
+}
+
+/**
  * ¿Es este elemento la versión en otro idioma de algo que ya está en el
  * idioma del sitio?
  *
@@ -147,8 +208,9 @@ function citameia_llms_full_lang_de( $nodo ) {
  * @return bool
  */
 function citameia_llms_full_es_traduccion_repetida( $nodo ) {
-	$lang = citameia_llms_full_lang_de( $nodo );
-	if ( '' === $lang || $lang === citameia_llms_full_idioma_sitio() ) {
+	$sitio = citameia_llms_full_idioma_sitio();
+	$lang  = citameia_llms_full_lang_efectivo( $nodo );
+	if ( '' === $lang || $lang === $sitio ) {
 		return false;
 	}
 
@@ -161,7 +223,7 @@ function citameia_llms_full_es_traduccion_repetida( $nodo ) {
 		if ( $hermano === $nodo ) {
 			continue;
 		}
-		if ( citameia_llms_full_lang_de( $hermano ) === citameia_llms_full_idioma_sitio() ) {
+		if ( citameia_llms_full_lang_efectivo( $hermano ) === $sitio ) {
 			return true;
 		}
 	}
