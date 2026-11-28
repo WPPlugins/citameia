@@ -54,6 +54,36 @@ function citameia_llms_full_html_a_markdown( $html ) {
 	$html = preg_replace( '#<(script|style|noscript)\b[^>]*>.*?</\1>#is', '', $html );
 	$html = preg_replace( '#<!--.*?-->#s', '', $html );
 
+	// Y fuera los shortcodes que llegaron sin resolver. El contenido pasa
+	// por the_content, que ejecuta do_shortcode, pero eso solo resuelve los
+	// que estén registrados en ese momento: los de un constructor visual
+	// como WPBakery a menudo no lo están cuando se genera el archivo, y
+	// entonces el "[vc_row]" o el "[product_grid build_query=...]" acaban
+	// publicados tal cual, como si fueran texto que alguien quiso escribir.
+	// strip_shortcodes() tampoco los toca, por la misma razón.
+	//
+	// Los bloques de código se guardan aparte mientras tanto: ahí un
+	// "$datos[clave]" es contenido, no un shortcode, y borrarlo
+	// cambiaría el sentido de lo que el autor quiso enseñar.
+	$guardados = array();
+	$html      = preg_replace_callback(
+		'#<(pre|code)\b[^>]*>.*?</\1>#is',
+		function ( $m ) use ( &$guardados ) {
+			$marca              = '<!--citameia-codigo-' . count( $guardados ) . '-->';
+			$guardados[ $marca ] = $m[0];
+			return $marca;
+		},
+		$html
+	);
+	// Las señas que distinguen un shortcode de una acotación en prosa están
+	// en citameia_llms_quitar_shortcodes(), compartida con las
+	// descripciones del llms.txt para que las dos no se separen con el
+	// tiempo.
+	$html = citameia_llms_quitar_shortcodes( $html );
+	if ( ! empty( $guardados ) ) {
+		$html = strtr( $html, $guardados );
+	}
+
 	if ( ! class_exists( 'DOMDocument' ) ) {
 		// Sin DOMDocument no hay forma segura de recorrer el árbol, así
 		// que al menos se entrega el texto limpio en vez de nada.
@@ -87,6 +117,80 @@ function citameia_llms_full_html_a_markdown( $html ) {
 	$texto = preg_replace( "/\n{3,}/", "\n\n", $texto );
 
 	return trim( $texto );
+}
+
+/**
+ * Quita los shortcodes que llegaron sin resolver.
+ *
+ * El contenido pasa por the_content, que ejecuta do_shortcode, pero eso
+ * solo resuelve los que estén registrados en ese momento. Los de un
+ * constructor visual como WPBakery a menudo no lo están cuando se genera
+ * el archivo, y entonces el "[vc_row]" o el "[product_grid
+ * build_query=...]" acaban publicados tal cual. strip_shortcodes() tampoco
+ * los toca, por la misma razón.
+ *
+ * Se piden señas de ser un shortcode y no una acotación en prosa: o el
+ * nombre lleva guion bajo o guion medio, o trae atributos con un signo
+ * igual. Así "[sic]", "[1]", "[nota al pie]" y "[N. del T.: …]" se quedan
+ * donde el autor los puso, que en un sitio de una editorial son contenido
+ * y no basura técnica.
+ *
+ * @param string $texto Texto o HTML.
+ * @return string
+ */
+function citameia_llms_quitar_shortcodes( $texto ) {
+	$texto = preg_replace( '/\[\/?[a-zA-Z][\w]*[_-][\w-]*(?:\s[^\]\n]{0,400})?\]/', ' ', (string) $texto );
+	return preg_replace( '/\[\/?[a-zA-Z][\w-]*\s[^\]\n]{0,400}=[^\]\n]{0,400}\]/', ' ', $texto );
+}
+
+/**
+ * El precio de un producto, en texto plano y legible.
+ *
+ * get_price_html() de WooCommerce devuelve HTML pensado para una página, y
+ * trae dos cosas que no sirven en un archivo de texto:
+ *
+ * - El símbolo de moneda como entidad (&#36;). wp_strip_all_tags() quita
+ *   las etiquetas pero no decodifica entidades, así que el archivo acababa
+ *   publicando "&#36;280.00" en vez de "$280.00".
+ * - El texto que WooCommerce pone solo para lectores de pantalla ("El
+ *   precio original era: …", "El precio actual es: …"), que al quitar las
+ *   etiquetas se pegaba al resto y dejaba el precio repetido tres veces en
+ *   una misma línea.
+ *
+ * Aquí se quita ese texto antes de nada, se decodifican las entidades, y
+ * si el producto está en oferta se dice de la forma en que lo diría una
+ * persona en vez de dejar dos cifras seguidas sin explicación.
+ *
+ * @param WC_Product $producto Producto.
+ * @return string
+ */
+function citameia_llms_full_precio_legible( $producto ) {
+	$plano = function ( $html ) {
+		// El texto para lectores de pantalla repite el precio con una
+		// frase delante; fuera antes de quitar las etiquetas.
+		$html = preg_replace( '#<span[^>]*class="[^"]*screen-reader-text[^"]*"[^>]*>.*?</span>#is', ' ', (string) $html );
+		$txt  = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		// El espacio duro del símbolo de moneda cuenta como espacio.
+		$txt = str_replace( "\xc2\xa0", ' ', $txt );
+		return trim( preg_replace( '/\s+/u', ' ', $txt ) );
+	};
+
+	$html = $producto->get_price_html();
+
+	// En oferta, get_price_html() trae el precio viejo en <del> y el nuevo
+	// en <ins>. Decirlo con palabras evita dos cifras seguidas que un
+	// modelo podría leer como un rango.
+	if ( preg_match( '#<del\b[^>]*>(.*?)</del>#is', $html, $viejo )
+		&& preg_match( '#<ins\b[^>]*>(.*?)</ins>#is', $html, $nuevo ) ) {
+		$antes  = $plano( $viejo[1] );
+		$ahora  = $plano( $nuevo[1] );
+		if ( '' !== $antes && '' !== $ahora ) {
+			/* translators: 1: precio actual, 2: precio anterior */
+			return sprintf( __( '%1$s (antes %2$s)', 'citameia' ), $ahora, $antes );
+		}
+	}
+
+	return $plano( $html );
 }
 
 /**
@@ -461,8 +565,8 @@ function citameia_llms_full_bloque( $post ) {
 	if ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
 		$producto = wc_get_product( $post->ID );
 		if ( $producto ) {
-			$precio = wp_strip_all_tags( $producto->get_price_html() );
-			if ( '' !== trim( $precio ) ) {
+			$precio = citameia_llms_full_precio_legible( $producto );
+			if ( '' !== $precio ) {
 				$lineas[] = __( 'Precio:', 'citameia' ) . ' ' . $precio;
 			}
 			$lineas[] = __( 'Disponibilidad:', 'citameia' ) . ' ' . (

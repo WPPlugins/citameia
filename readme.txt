@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.62.1
+Stable tag: 1.63.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,40 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.63.1 =
+* El precio de los productos salía con el símbolo de moneda sin
+  decodificar y con el texto que WooCommerce reserva para lectores de
+  pantalla, así que una oferta aparecía como "&#36;300.00 El precio
+  original era: &#036;300.00.&#36;280.00El precio actual es:". Ahora dice
+  "$280.00 (antes $300.00)".
+* Los shortcodes que llegan sin resolver ya no se publican. El contenido
+  pasa por do_shortcode, pero eso solo ejecuta los que estén registrados
+  en ese momento: los de un constructor visual como WPBakery a menudo no
+  lo están al generar el archivo, y el "[vc_row]" o el "[product_grid
+  build_query=...]" acababan en el archivo como si fueran texto.
+* Para quitarlos se piden señas de ser un shortcode y no una acotación:
+  el nombre con guion bajo, o atributos con un signo igual. Así "[sic]",
+  "[1]", "[nota al pie]" y "[N. del T.: ...]" se quedan donde el autor
+  los puso, y lo que va dentro de un bloque de código tampoco se toca.
+* Las descripciones del llms.txt también decodifican las entidades, por
+  la misma razón que el precio.
+
+= 1.63.0 =
+* Las entradas del llms.txt ahora llevan descripción: "- [Título](URL):
+  de qué va esta página". Antes solo iban título y URL, así que un modelo
+  leía "Soporte" y tenía que abrir la página para saber si le servía. Con
+  la descripción puede decidir antes de pedirla, que es para lo que
+  existe un índice.
+* No se inventa ninguna: se toma lo que ya escribiste, por orden — el
+  extracto de la entrada (en los productos de WooCommerce, la descripción
+  corta), si no la meta descripción de Yoast, Rank Math o SEOPress, y si
+  no la primera frase del primer párrafo. Si no hay nada de eso, la
+  entrada se queda con título y URL en vez de rellenarse con texto
+  genérico.
+* Las variables sin resolver de los plugins de SEO (%%title%%) no se
+  publican, los shortcodes de otros plugins se quitan, y el corte respeta
+  los decimales: "1.5 kg" no parte la frase.
 
 = 1.62.1 =
 * En páginas bilingües, la versión en el otro idioma se descartaba solo

@@ -4,7 +4,7 @@
  * Plugin Name: CítameIA
  * Plugin URI: https://citameia.com
  * Description: Optimiza tu sitio para que los motores de IA (ChatGPT, Gemini, Perplexity, Google AI Overviews) te encuentren y te citen. Genera schema.org, llms.txt y FAQs estructuradas, y te da un score de "citabilidad".
- * Version: 1.62.1
+ * Version: 1.63.1
  * Author: Cítame.IA
  * Text Domain: citameia
  * Domain Path: /languages
@@ -108,7 +108,7 @@ function citameia_plugin_locale(  $locale, $domain  ) {
     return 'en_US';
 }
 
-define( 'CITAMEIA_VERSION', '1.62.1' );
+define( 'CITAMEIA_VERSION', '1.63.1' );
 define( 'CITAMEIA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CITAMEIA_URL', plugin_dir_url( __FILE__ ) );
 // Antes 'geo_radar_settings' (prefijo "geo_" señalado como muy corto por
@@ -4338,6 +4338,137 @@ function citameia_llms_solo_publicables(  $entradas  ) {
     return array_values( array_filter( (array) $entradas, 'citameia_llms_entrada_publicable' ) );
 }
 
+/**
+ * Una línea que explique de qué va esta entrada, para el llms.txt.
+ *
+ * El formato del llms.txt contempla "- [Título](URL): descripción", y esa
+ * descripción es justo lo que convierte un índice en algo útil: sin ella,
+ * un modelo ve "Soporte" y tiene que abrir la página para saber si le
+ * sirve. Con ella puede decidir antes de pedirla.
+ *
+ * No se inventa nada: se toma, por orden, lo que el dueño del sitio ya
+ * escribió en alguna parte. Si no escribió ninguna, la entrada se queda
+ * como estaba, con título y URL, en vez de rellenarla con texto genérico.
+ *
+ * @param int|WP_Post $post Entrada.
+ * @return string Descripción en una línea, o cadena vacía.
+ */
+function citameia_llms_descripcion(  $post  ) {
+    $post = get_post( $post );
+    if ( !$post instanceof WP_Post ) {
+        return '';
+    }
+    // Deja un candidato en una línea y dice si vale la pena. Un resto como
+    // "-" o "|" pasa el filtro de "no está vacío" pero no describe nada, y
+    // publicarlo sería peor que no poner descripción: por eso se exige algo
+    // de longitud y unas cuantas letras de verdad.
+    $limpiar = function ( $bruto ) use($post) {
+        $texto = (string) $bruto;
+        if ( false !== strpos( $texto, '%%' ) ) {
+            // Yoast y RankMath admiten variables tipo %%sitename%%. Si su
+            // reemplazador está cargado se usa; si no, se quitan.
+            if ( function_exists( 'wpseo_replace_vars' ) ) {
+                $texto = wpseo_replace_vars( $texto, $post );
+            }
+            $texto = preg_replace( '/%%[^%]*%%/', ' ', $texto );
+        }
+        $texto = citameia_llms_quitar_shortcodes( $texto );
+        // Decodificar después de quitar etiquetas: wp_strip_all_tags() no
+        // toca las entidades, y sin esto una descripción de WooCommerce
+        // acabaría publicando "&#36;280.00" en vez de "$280.00".
+        $texto = html_entity_decode( wp_strip_all_tags( $texto ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        $texto = str_replace( " ", ' ', $texto );
+        $texto = trim( preg_replace( '/\\s+/u', ' ', $texto ) );
+        $texto = trim( $texto, " \t\n\r\x00\v-–—|·•,;:" );
+        if ( mb_strlen( $texto ) < 15 ) {
+            return '';
+        }
+        // Al menos cinco letras: descarta restos de puntuación, cifras
+        // sueltas o separadores que sobrevivieron a la limpieza.
+        if ( preg_match_all( '/\\p{L}/u', $texto ) < 5 ) {
+            return '';
+        }
+        return $texto;
+    };
+    // 1. El extracto, que es el único campo que existe para esto. En los
+    //    productos de WooCommerce es la descripción corta.
+    $texto = $limpiar( $post->post_excerpt );
+    // 2. La meta descripción del plugin de SEO. Ya la escribió pensando en
+    //    que la lea alguien que todavía no entró a la página, que es
+    //    exactamente el caso aquí.
+    if ( '' === $texto ) {
+        foreach ( array('_yoast_wpseo_metadesc', 'rank_math_description', '_seopress_titles_desc') as $clave ) {
+            $texto = $limpiar( get_post_meta( $post->ID, $clave, true ) );
+            if ( '' !== $texto ) {
+                break;
+            }
+        }
+    }
+    // 3. La primera frase del contenido. Es lo que menos control le da al
+    //    dueño del sitio, por eso va al final.
+    if ( '' === $texto ) {
+        $bruto = strip_shortcodes( (string) $post->post_content );
+        $bruto = preg_replace( '#<(script|style)\\b[^>]*>.*?</\\1>#is', ' ', $bruto );
+        // Del primer párrafo con algo que contar, no del principio del
+        // documento: así no sale "Qué hacemos Reparamos y damos
+        // mantenimiento…", con el encabezado pegado a la primera frase.
+        $cuerpo = '';
+        if ( preg_match_all( '#<p\\b[^>]*>(.*?)</p>#is', $bruto, $parrafos ) ) {
+            foreach ( $parrafos[1] as $parrafo ) {
+                $candidato = $limpiar( $parrafo );
+                if ( '' !== $candidato ) {
+                    $cuerpo = $candidato;
+                    break;
+                }
+            }
+        }
+        if ( '' === $cuerpo ) {
+            $cuerpo = $limpiar( $bruto );
+        }
+        if ( '' !== $cuerpo ) {
+            // Hasta el primer punto que cierre frase de verdad: se pide un
+            // espacio después para no cortar en "1.5 kg" ni en un dominio.
+            $texto = ( preg_match( '/^(.{40,}?[.!?])(\\s|$)/u', $cuerpo, $m ) ? $m[1] : $cuerpo );
+        }
+    }
+    if ( '' === $texto ) {
+        return '';
+    }
+    // Una línea corta: esto es un índice, no un resumen. Se corta en el
+    // último espacio para no partir una palabra.
+    $tope = (int) apply_filters( 'citameia_llms_descripcion_tope', 160 );
+    if ( mb_strlen( $texto ) > $tope ) {
+        $corte = mb_substr( $texto, 0, $tope );
+        $espacio = mb_strrpos( $corte, ' ' );
+        if ( $espacio > $tope * 0.6 ) {
+            $corte = mb_substr( $corte, 0, $espacio );
+        }
+        $texto = rtrim( $corte, " ,;:.-" ) . '…';
+    }
+    /**
+     * Permite cambiar o quitar la descripción de una entrada del llms.txt.
+     *
+     * @param string  $texto Descripción calculada.
+     * @param WP_Post $post  Entrada.
+     */
+    return (string) apply_filters( 'citameia_llms_descripcion', $texto, $post );
+}
+
+/**
+ * Arma la línea de una entrada: "- [Título](URL)" y, si hay con qué, su
+ * descripción detrás.
+ *
+ * @param string      $titulo Título ya resuelto.
+ * @param int|WP_Post $post   Entrada.
+ * @return string
+ */
+function citameia_llms_linea(  $titulo, $post  ) {
+    $post = get_post( $post );
+    $linea = '- [' . $titulo . '](' . get_permalink( $post->ID ) . ')';
+    $desc = citameia_llms_descripcion( $post );
+    return ( '' === $desc ? $linea : $linea . ': ' . $desc );
+}
+
 function geo_radar_build_llms_content() {
     $s = geo_radar_get_settings();
     $lines = array();
@@ -4391,7 +4522,7 @@ function geo_radar_build_llms_content() {
             // texto de respaldo legible derivado del slug que dejarlo así.
             $titulo_pagina = ucwords( str_replace( array('-', '_'), ' ', $p->post_name ) );
         }
-        $lines[] = '- [' . $titulo_pagina . '](' . get_permalink( $p->ID ) . ')';
+        $lines[] = citameia_llms_linea( $titulo_pagina, $p );
     }
     $recent = citameia_llms_solo_publicables( get_posts( array(
         'numberposts' => 10,
@@ -4401,7 +4532,7 @@ function geo_radar_build_llms_content() {
         $lines[] = '';
         $lines[] = '## ' . __( 'Contenido reciente', 'citameia' );
         foreach ( $recent as $post ) {
-            $lines[] = '- [' . get_the_title( $post->ID ) . '](' . get_permalink( $post->ID ) . ')';
+            $lines[] = citameia_llms_linea( get_the_title( $post->ID ), $post );
         }
     }
     // Antes de esto, ni "Páginas principales" (solo trae tipo 'page') ni
@@ -4445,7 +4576,7 @@ function geo_radar_build_llms_content() {
                 if ( '' === trim( (string) $titulo_producto ) ) {
                     $titulo_producto = ucwords( str_replace( array('-', '_'), ' ', $producto->post_name ) );
                 }
-                $lines[] = '- [' . $titulo_producto . '](' . get_permalink( $producto->ID ) . ')';
+                $lines[] = citameia_llms_linea( $titulo_producto, $producto );
             }
         }
     }
