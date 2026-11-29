@@ -139,8 +139,14 @@ function citameia_llms_full_html_a_markdown( $html ) {
  * @return string
  */
 function citameia_llms_quitar_shortcodes( $texto ) {
-	$texto = preg_replace( '/\[\/?[a-zA-Z][\w]*[_-][\w-]*(?:\s[^\]\n]{0,400})?\]/', ' ', (string) $texto );
-	return preg_replace( '/\[\/?[a-zA-Z][\w-]*\s[^\]\n]{0,400}=[^\]\n]{0,400}\]/', ' ', $texto );
+	// El tope de los atributos es alto a propósito: un constructor visual
+	// guarda ahí su configuración entera codificada, y uno solo de esos
+	// shortcodes puede pasar de mil quinientos caracteres. Con un tope
+	// corto la expresión no casaba y el shortcode acababa publicado tal
+	// cual. La clase niega el corchete de cierre, así que la búsqueda se
+	// detiene en el primero que aparezca por largo que sea el tope.
+	$texto = preg_replace( '/\[\/?[a-zA-Z][\w]*[_-][\w-]*(?:\s[^\]]{0,8000})?\]/', ' ', (string) $texto );
+	return preg_replace( '/\[\/?[a-zA-Z][\w-]*\s[^\]]{0,8000}=[^\]]{0,8000}\]/', ' ', $texto );
 }
 
 /**
@@ -364,6 +370,21 @@ function citameia_llms_full_nodo_a_markdown( $nodo ) {
 		return '';
 	}
 
+	// El texto que solo leen los lectores de pantalla repite en palabras
+	// algo que al lado ya está escrito. En una página eso es correcto y
+	// necesario; en un archivo de texto plano no hay dos canales, así que
+	// lo único que hace es duplicar. El precio de una oferta de WooCommerce
+	// salía cuatro veces en la misma línea por esto: "$260.00 El precio
+	// original era: $260.00.$220.00El precio actual es: $220.00."
+	if ( $nodo instanceof DOMElement && $nodo->hasAttribute( 'class' ) ) {
+		$clases = ' ' . preg_replace( '/\s+/', ' ', $nodo->getAttribute( 'class' ) ) . ' ';
+		foreach ( array( ' screen-reader-text ', ' sr-only ', ' visually-hidden ' ) as $oculta ) {
+			if ( false !== strpos( $clases, $oculta ) ) {
+				return '';
+			}
+		}
+	}
+
 	$etiqueta = strtolower( $nodo->nodeName );
 
 	// Los hijos, ya convertidos, que es lo que casi todas las etiquetas
@@ -401,6 +422,16 @@ function citameia_llms_full_nodo_a_markdown( $nodo ) {
 		case 'b':
 			$t = trim( $dentro );
 			return '' === $t ? '' : '**' . $t . '**';
+
+		// Tachado. Importa sobre todo en las tiendas: WooCommerce marca
+		// así el precio anterior de una oferta, y sin esto quedaban dos
+		// cifras seguidas — "$260.00 $220.00" — que se pueden leer como un
+		// rango de precios en vez de como un descuento.
+		case 'del':
+		case 's':
+		case 'strike':
+			$t = trim( $dentro );
+			return '' === $t ? '' : '~~' . $t . '~~';
 
 		case 'em':
 		case 'i':

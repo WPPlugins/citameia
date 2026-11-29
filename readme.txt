@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.63.1
+Stable tag: 1.63.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,24 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.63.2 =
+* Los shortcodes de un constructor visual guardan su configuración entera
+  dentro del propio shortcode, y uno solo puede pasar de mil quinientos
+  caracteres. El filtro de la versión anterior se rendía antes de llegar
+  al final y los dejaba publicados enteros.
+* El precio de una oferta salía repetido cuatro veces en las páginas que
+  muestran una rejilla de productos: "$260.00 El precio original era:
+  $260.00.$220.00El precio actual es: $220.00." El arreglo anterior solo
+  alcanzaba a la ficha del producto, no a esas rejillas.
+* La causa era el texto que WooCommerce reserva para lectores de
+  pantalla. En una página ese texto es correcto y necesario; en un
+  archivo de texto plano no hay dos canales y lo único que hace es
+  duplicar, así que ya no entra. Lo mismo con las clases equivalentes de
+  otros marcos (sr-only, visually-hidden).
+* El tachado se convierte a Markdown. En una tienda eso es lo que
+  distingue un descuento de un rango: ahora dice "~~$260.00~~ $220.00"
+  en vez de dos cifras seguidas sin explicación.
 
 = 1.63.1 =
 * El precio de los productos salía con el símbolo de moneda sin
