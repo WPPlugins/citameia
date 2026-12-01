@@ -700,6 +700,34 @@ function citameia_llms_full_entradas() {
  * @return string
  */
 function citameia_llms_full_build() {
+	// El archivo se genera desde el panel, o sea con la sesión de quien le
+	// da al botón, normalmente el administrador. Y las páginas se dibujan
+	// con esa sesión: un panel de cliente, un área de socios o cualquier
+	// página que cambie según quién la mira devuelve los datos de esa
+	// persona, y acaban escritos en un archivo público de la raíz del
+	// sitio. Pasó de verdad: un panel con los códigos de un usuario, sus
+	// destinos y sus estadísticas, publicados para que los leyera
+	// cualquiera.
+	//
+	// El llms-full.txt tiene que contener lo que ve un visitante sin
+	// sesión, que es exactamente lo que ve un bot. Así que se genera sin
+	// usuario y se restaura al terminar.
+	$usuario_previo = get_current_user_id();
+	wp_set_current_user( 0 );
+	try {
+		return citameia_llms_full_build_sin_sesion();
+	} finally {
+		wp_set_current_user( $usuario_previo );
+	}
+}
+
+/**
+ * El armado en sí. No se llama directo: pasa por
+ * citameia_llms_full_build(), que es quien quita la sesión.
+ *
+ * @return string
+ */
+function citameia_llms_full_build_sin_sesion() {
 	$s    = function_exists( 'geo_radar_get_settings' ) ? geo_radar_get_settings() : array();
 	$tope = citameia_llms_full_tope_bytes();
 
@@ -752,9 +780,19 @@ function citameia_llms_full_build() {
 	$puestas = 0;
 	$cortado = false;
 
+	$vacias = array();
+
 	foreach ( citameia_llms_full_entradas() as $post ) {
 		$bloque = citameia_llms_full_bloque( $post );
 		if ( '' === $bloque ) {
+			// Antes se saltaba en silencio. Una página publicada que no
+			// aparece en el archivo y de la que nadie avisa es peor que
+			// un error: el dueño cree que su página de contacto está
+			// adentro y no lo está. Casi siempre es que el contenido no
+			// vive en el editor, sino en la plantilla del tema o en un
+			// shortcode que no devuelve nada fuera de su contexto.
+			$titulo   = trim( wp_strip_all_tags( get_the_title( $post ) ) );
+			$vacias[] = '' !== $titulo ? $titulo : get_permalink( $post->ID );
 			continue;
 		}
 
@@ -785,6 +823,7 @@ function citameia_llms_full_build() {
 		'entradas' => $puestas,
 		'bytes'    => strlen( $salida ),
 		'cortado'  => $cortado,
+		'vacias'   => array_slice( $vacias, 0, 25 ),
 		'fecha'    => time(),
 	), false );
 
@@ -1035,6 +1074,28 @@ function citameia_llms_full_render_tarjeta() {
 					<?php endif; ?>
 				</p>
 			</div>
+			<?php if ( ! empty( $stats['vacias'] ) ) : ?>
+				<?php
+				// Una página publicada que no entró y de la que nadie avisa
+				// es peor que un error a la vista: el dueño da por hecho que
+				// su página de contacto está en el archivo cuando no lo está.
+				?>
+				<div class="notice notice-warning inline" style="padding:12px 14px;margin:12px 0;">
+					<p style="margin:0 0 6px;">
+						<strong>
+						<?php
+						printf(
+							/* translators: %d: número de páginas que quedaron fuera. */
+							esc_html( _n( 'Una página publicada no entró al archivo.', '%d páginas publicadas no entraron al archivo.', count( $stats['vacias'] ), 'citameia' ) ),
+							(int) count( $stats['vacias'] )
+						);
+						?>
+						</strong>
+					</p>
+					<p style="margin:0 0 6px;"><?php echo esc_html( implode( ', ', $stats['vacias'] ) ); ?></p>
+					<p style="margin:0;"><?php esc_html_e( 'Su contenido salió vacío. Suele pasar cuando lo que se ve en la página no está escrito en el editor, sino que lo dibuja la plantilla del tema o un shortcode. Si son páginas que importan —contacto, servicios, preguntas frecuentes—, conviene pasar ese texto al editor para que un modelo pueda leerlo.', 'citameia' ); ?></p>
+				</div>
+			<?php endif; ?>
 		<?php else : ?>
 			<div class="notice notice-warning inline" style="padding:12px 14px;margin:12px 0;">
 				<p style="margin:0;">

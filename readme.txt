@@ -4,7 +4,7 @@ Tags: seo, geo, aeo, schema, llms.txt
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.63.2
+Stable tag: 1.64.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -90,6 +90,20 @@ This plugin connects to the IndexNow API (https://api.indexnow.org/indexnow) onl
 6. Plans screen: comparison between CítameIA Free and Pro.
 
 == Changelog ==
+
+= 1.64.0 =
+* Importante: el llms-full.txt se generaba ejecutando cada página con la
+  sesión de quien le daba al botón, casi siempre un administrador. En un
+  sitio con área de clientes, panel de socios o cualquier página que
+  cambie según quién la mira, eso escribía los datos de esa persona en un
+  archivo público de la raíz del sitio. Ahora la generación corre sin
+  sesión, que es lo que ve un bot y lo único que debe acabar ahí. Si tu
+  sitio tiene páginas de ese tipo, regenera el archivo y revísalo.
+* Las páginas publicadas que no entran al archivo ya no se saltan en
+  silencio. Si el contenido de una página sale vacío, el panel la nombra
+  y explica por qué suele pasar: el texto no está en el editor, sino en
+  la plantilla del tema o en un shortcode. Antes, una página de contacto
+  podía llevar meses fuera del archivo sin que nadie se enterara.
 
 = 1.63.2 =
 * Los shortcodes de un constructor visual guardan su configuración entera
